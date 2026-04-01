@@ -16,3 +16,6 @@
 
 [merge]
 	conflictStyle = zdiff3
+[user]
+	email = 15207595+schester44@users.noreply.github.com
+	name = Steve Chester
