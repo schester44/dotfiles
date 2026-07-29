@@ -19,3 +19,6 @@
 [user]
 	email = 15207595+schester44@users.noreply.github.com
 	name = Steve Chester
+# Machine-local overrides (not tracked in dotfiles)
+[include]
+	path = ~/.gitconfig.local
