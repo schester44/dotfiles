@@ -24,6 +24,18 @@ The script installs Homebrew packages, symlinks configs, installs Node through n
 
 Hyprland, Waybar, Walker. Install with `./install.sh`.
 
+## Ubuntu (remote boxes)
+
+For an existing Ubuntu machine you develop on over SSH. Pick the parts you want; each one installs what it needs, and running it again is safe. Files it would replace are kept as `<name>.bak-<timestamp>`.
+
+```bash
+git clone https://github.com/schester44/dotfiles.git ~/.dotfiles
+~/.dotfiles/install-ubuntu.sh nvim pi claude   # or: all
+~/.dotfiles/install-ubuntu.sh                  # list the parts
+```
+
+Parts: `base` (ripgrep, fd, fzf, bat, eza, zoxide), `zsh` (plugins, starship, `.zshrc`, login shell), `git` (`.gitconfig`, delta), `node` (nvm + LTS), `nvim` (latest release + config), `tmux`, `lazygit`, `pi`, `claude`.
+
 ## Shared
 
 - **Neovim:** `home/.config/nvim`

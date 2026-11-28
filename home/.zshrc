@@ -11,6 +11,9 @@ if [[ -L "$_zshrc" ]]; then
 fi
 export DOTFILES="$(cd "$(dirname "$(dirname "$_zshrc")")" && pwd)"
 unset _zshrc
+# Path (early, so the checks below find ~/.local/bin tools like starship)
+export PATH="$DOTFILES/bin:$HOME/.local/bin:$PATH"
+
 export VISUAL="nvim"
 export EDITOR="nvim"
 
@@ -74,6 +77,14 @@ done
 [ -f /usr/share/fzf/key-bindings.zsh ] && source /usr/share/fzf/key-bindings.zsh
 [ -f /usr/share/fzf/completion.zsh ] && source /usr/share/fzf/completion.zsh
 
+# Plugins — Ubuntu (apt) paths
+[ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] && \
+  source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+[ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && \
+  source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
+[ -f /usr/share/doc/fzf/examples/completion.zsh ] && source /usr/share/doc/fzf/examples/completion.zsh
+
 # Plugins — macOS (Homebrew) paths
 [ -f /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] && \
   source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
@@ -87,10 +98,8 @@ if command -v starship &> /dev/null; then
   eval "$(starship init zsh)"
 fi
 
-# Path
-export PATH="$DOTFILES/bin:$HOME/.local/bin:$PATH"
-
-export SSH_AUTH_SOCK=/Users/steve/.bitwarden-ssh-agent.sock
+# Bitwarden's SSH agent on the Mac; elsewhere keep the forwarded agent
+[[ "$OSTYPE" == darwin* ]] && export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
 
 # Local overrides (not committed)
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
