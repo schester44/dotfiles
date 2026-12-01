@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.5.1",
+  "lastChangelogVersion": "1.6.0",
   "hideThinkingBlock": true,
   "defaultProvider": "openai",
   "defaultModel": "gpt-6.1-sol",
@@ -21,7 +21,7 @@
   "defaultProjectTrust": "always",
   "steeringMode": "one-at-a-time",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.87.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
     "{\"source\":\"npm:pi-side-chat\",\"scope\":\"user\"}": "0.4.0"
   }
 }

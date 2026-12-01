@@ -1,8 +1,4 @@
 #:schema https://yazi-rs.github.io/schemas/theme.json
-# Grapelean, matched to Wezzy's Midnight UI theme: hairline borders, a quiet
-# row highlight, no reverse-video bars or pills. Colors from
-# ~/.dotfiles/system/theme.json. Backgrounds stay unset so the window's
-# translucency shows through.
 #
 #   fg #FFFFFF   muted #9E9E9E   dim #626262
 #   hairline #313135 (foreground / 0.08)   surface border #3d3d42 (/ 0.14)
@@ -41,7 +37,6 @@ select_alt  = { fg = "#9E9E9E", bg = "#2c2c31" }
 unset_main  = { fg = "#202024", bg = "#E57373" }
 unset_alt   = { fg = "#9E9E9E", bg = "#2c2c31" }
 
-# The hovered row: a soft fill with rounded ends, like Wezzy's rows.
 [indicator]
 parent  = { bg = "#2c2c31" }
 current = { bg = "#36363b" }

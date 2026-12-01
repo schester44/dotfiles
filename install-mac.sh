@@ -45,12 +45,6 @@ ln -sfn "$CONFIG_SOURCE/zsh" "$CONFIG_DEST/zsh"
 ln -sfn "$HOME_SOURCE/.wezterm.lua" "$HOME/.wezterm.lua"
 ln -sfn "$CONFIG_SOURCE/wezterm" "$CONFIG_DEST/wezterm"
 
-# Wezzy
-ln -sfn "$CONFIG_SOURCE/wezzy" "$CONFIG_DEST/wezzy"
-
-# Tmux
-ln -sfn "$CONFIG_SOURCE/tmux" "$CONFIG_DEST/tmux"
-
 # Starship
 ln -sfn "$CONFIG_SOURCE/starship.toml" "$CONFIG_DEST/starship.toml"
 

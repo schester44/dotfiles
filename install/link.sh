@@ -19,9 +19,6 @@ ln -sf "$CONFIG_SOURCE/zsh" "$CONFIG_DEST/zsh"
 ln -sf "$HOME_SOURCE/.wezterm.lua" "$HOME/.wezterm.lua"
 ln -sf "$CONFIG_SOURCE/wezterm" "$CONFIG_DEST/wezterm"
 
-# Tmux
-ln -sf "$CONFIG_SOURCE/tmux" "$CONFIG_DEST/tmux"
-
 # Starship
 ln -sf "$CONFIG_SOURCE/starship.toml" "$CONFIG_DEST/starship.toml"
 
@@ -30,7 +27,6 @@ ln -sf "$CONFIG_SOURCE/lazygit" "$CONFIG_DEST/lazygit"
 
 # Ironbar
 ln -sf "$CONFIG_SOURCE/ironbar" "$CONFIG_DEST/ironbar"
-
 
 # Pi (LLM agent)
 mkdir -p "$HOME/.pi/agent"

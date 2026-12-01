@@ -116,8 +116,7 @@ app_rules = [
   # AlwaysOnTop (layer 3, which rift can't track anyway). Unmanaged means rift
   # never tiles/animates it at spawn, which caused a flash.
   { app_id = "com.github.wez.wezterm", title_substring = "scratchpad" },
-  { app_id = "com.github.wez.wezterm", workspace = "1", focus = true },
-  { app_id = "dev.wezzy.app", workspace = "1", focus = true },
+  { app_id = "com.superlogical.rex", workspace = "1", focus = true },
 
   { app_id = "com.dottt.app", floating = true },
   { app_id = "com.tinyapp.TablePlus", workspace = "3", focus = true },

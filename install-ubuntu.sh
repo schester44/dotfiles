@@ -20,14 +20,13 @@ CONF_SRC="$HOME_SRC/.config"
 BIN="$HOME/.local/bin"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
-PARTS=(base zsh git node nvim tmux lazygit pi claude)
+PARTS=(base zsh git node nvim lazygit pi claude)
 declare -A DESC=(
   [base]="ripgrep, fd, fzf, bat, eza, zoxide, jq, build tools"
   [zsh]="zsh + plugins, starship, .zshrc, login shell"
   [git]=".gitconfig, delta"
   [node]="nvm + Node LTS"
   [nvim]="latest Neovim release, tree-sitter CLI, config"
-  [tmux]="tmux + config"
   [lazygit]="lazygit + config"
   [pi]="pi coding agent + ~/.pi/agent"
   [claude]="Claude Code"
@@ -63,9 +62,12 @@ apt_install() {
 
 arch() {
   case "$(uname -m)" in
-    x86_64) echo x86_64 ;;
-    aarch64 | arm64) echo arm64 ;;
-    *) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+  x86_64) echo x86_64 ;;
+  aarch64 | arm64) echo arm64 ;;
+  *)
+    echo "unsupported architecture: $(uname -m)" >&2
+    exit 1
+    ;;
   esac
 }
 
@@ -160,12 +162,6 @@ part_nvim() {
   echo "    installing plugins…"
   { nvim --headless '+Lazy! restore' +qa && nvim --headless '+Lazy! build rest.nvim' +qa; } >/dev/null 2>&1 ||
     echo "    (plugin install had errors; open nvim and run :Lazy)"
-}
-
-part_tmux() {
-  say "tmux"
-  apt_install tmux
-  link "$CONF_SRC/tmux" "$HOME/.config/tmux"
 }
 
 part_lazygit() {
