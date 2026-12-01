@@ -66,6 +66,9 @@ return {
       default = { 'lazydev', 'lsp', 'path', 'snippets', 'buffer' },
     },
 
+    -- mini.cmdline owns cmdline completion
+    cmdline = { enabled = false },
+
     fuzzy = { implementation = 'prefer_rust_with_warning' },
     signature = { enabled = false },
   },
