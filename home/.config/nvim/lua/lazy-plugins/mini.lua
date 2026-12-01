@@ -94,6 +94,15 @@ return {
     require('mini.bufremove').setup()
     require('mini.cmdline').setup()
 
+    -- press Enter to enter an auto-completed directory
+    vim.keymap.set('c', '<CR>', function()
+      local picked = vim.fn.wildmenumode() == 1 and vim.fn.cmdcomplete_info().selected >= 0
+      if picked and vim.fn.getcmdline():sub(-1) == '/' then
+        return '<C-y><Cmd>call wildtrigger()<CR>'
+      end
+      return '<CR>'
+    end, { expr = true, desc = 'Descend into selected dir instead of executing' })
+
     require('mini.files').setup {
       mappings = {
         go_in = 'l',
