@@ -1,3 +1,8 @@
+vim.pack.add {
+  'https://github.com/mrjones2014/smart-splits.nvim',
+  'https://github.com/smart-splits-nvim/backend-wezterm',
+}
+
 -- Rex (superlogical.com/rex): at nvim's edge, move focus to the Rex pane
 -- beside it with `rex focus <direction>`. Rex's own ctrl+hjkl binding hands
 -- the key to nvim when nvim is in the foreground (~/.config/rex/init.lua).

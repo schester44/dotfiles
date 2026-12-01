@@ -1,3 +1,17 @@
+vim.pack.add {
+  {
+    src = 'https://github.com/nvim-treesitter/nvim-treesitter',
+    version = 'main',
+    data = {
+      -- Keep installed parsers in sync with the plugin
+      build = function()
+        require('nvim-treesitter').update()
+      end,
+    },
+  },
+  'https://github.com/nvim-treesitter/nvim-treesitter-context',
+}
+
 -- On the main branch, nvim-treesitter only manages parser/query installation.
 -- Highlighting, indentation, and folding are handled by Neovim builtins (0.12+).
 require('nvim-treesitter').setup {

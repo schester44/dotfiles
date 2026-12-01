@@ -1,3 +1,11 @@
+vim.pack.add {
+  'https://github.com/rest-nvim/rest.nvim',
+  'https://github.com/nvim-neotest/nvim-nio',
+  'https://github.com/j-hui/fidget.nvim',
+  'https://github.com/lunarmodules/lua-mimetypes',
+  'https://github.com/manoelcampos/xml2lua',
+}
+
 -- rest.nvim's rockspec pins `tree-sitter-http == 0.0.35`, which isn't published
 -- for Lua 5.1, so a luarocks install fails. Its runtime dependencies are pure
 -- Lua, so vim.pack provides them instead: nvim-nio and fidget.nvim are regular

@@ -9,12 +9,16 @@ local icons = {
   test = '󰱑',
   text = '󰊄',
   toggle = '',
-  copilot = '',
+  ai = '',
 }
 
 if vim.g.vscode then
   return
 end
+
+vim.pack.add {
+  'https://github.com/folke/which-key.nvim',
+}
 
 require('which-key').setup {
   preset = 'helix',
@@ -24,7 +28,7 @@ require('which-key').setup {
     mappings = vim.g.have_nerd_font,
   },
   spec = {
-    { '<leader>a', group = 'AI',                icon = { icon = icons.copilot, color = 'yellow' } },
+    { '<leader>a', group = 'AI',                icon = { icon = icons.ai, color = 'yellow' } },
     { '<leader>b', group = 'Buffer',            icon = { icon = icons.file, color = 'yellow' } },
     { '<leader>d', group = 'Trouble',           icon = { icon = icons.diagnostics, color = 'yellow' } },
     { '<leader>f', group = 'File',              icon = { icon = icons.file, color = 'yellow' } },

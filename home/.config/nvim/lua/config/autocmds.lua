@@ -46,9 +46,9 @@ autocmd('BufWinEnter', {
 
 autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
-  group = augroup('kickstart-highlight-yank', { clear = true }),
+  group = augroup('highlight-yank', { clear = true }),
   callback = function()
-    vim.highlight.on_yank()
+    vim.hl.on_yank()
   end,
 })
 
@@ -89,5 +89,14 @@ autocmd({ 'BufLeave', 'QuitPre' }, {
   end,
 })
 
-
-
+-- Registered after the view autocmds above on purpose: views saved while
+-- nvim-ufo was installed pin foldmethod=manual, and this puts it back.
+autocmd({ 'FileType', 'BufWinEnter' }, {
+  desc = 'Fold with treesitter, or by indent when there is no parser',
+  group = augroup('folds', { clear = true }),
+  callback = function(args)
+    for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
+      require('lib.folds').apply(win)
+    end
+  end,
+})

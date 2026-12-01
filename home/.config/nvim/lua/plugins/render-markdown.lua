@@ -1,3 +1,7 @@
+vim.pack.add {
+  'https://github.com/MeanderingProgrammer/render-markdown.nvim',
+}
+
 -- Colored block quotes: start a quote with a tag to color its bar, title and body.
 --   > !red This whole quote is red
 --   > !alert Same, with an alert icon
