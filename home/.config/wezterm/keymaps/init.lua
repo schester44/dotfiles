@@ -11,182 +11,142 @@ function M.apply(config)
 
 	resize_mode.apply(config, "resize_pane")
 
+	local shell = os.getenv("SHELL") or "/bin/zsh"
+
+	-- Run a command through a login, interactive shell. The GUI's own PATH is
+	-- the bare system one: ~/.zprofile adds Homebrew (nvim) and ~/.zshrc adds
+	-- ~/.local/bin (claude).
+	local function interactive(command)
+		return { args = { shell, "-lic", command } }
+	end
+
+	local rename_workspace = act.PromptInputLine({
+		description = wezterm.format({
+			{ Attribute = { Intensity = "Bold" } },
+			{ Foreground = { Color = theme.alert } },
+			{ Text = " Rename workspace name:" },
+		}),
+		---@diagnostic disable-next-line: unused-local
+		action = wezterm.action_callback(function(window, pane, line)
+			if line then
+				wezterm.mux.rename_workspace(wezterm.mux.get_active_workspace(), line)
+			end
+		end),
+	})
+
+	local rename_tab = act.PromptInputLine({
+		description = wezterm.format({
+			{ Attribute = { Intensity = "Bold" } },
+			{ Foreground = { Color = theme.alert } },
+			{ Text = " New tab name:" },
+		}),
+		---@diagnostic disable-next-line: unused-local
+		action = wezterm.action_callback(function(window, pane, line)
+			if line then
+				window:active_tab():set_title(line)
+			end
+		end),
+	})
+
+	-- split toward whichever side leaves the larger panes
+	local split_auto = wezterm.action_callback(function(window, pane)
+		local dim = pane:get_dimensions()
+		local direction = dim.pixel_width >= dim.pixel_height and "Right" or "Down"
+		window:perform_action(act.SplitPane({ direction = direction }), pane)
+	end)
+
+	-- One key per action. WezTerm's own defaults are off, so this table is
+	-- the whole keymap (plus smart-splits' ctrl+hjkl below). Keys match Rex
+	-- (~/.config/rex/init.lua); a Rex session is a WezTerm workspace.
+	config.disable_default_key_bindings = true
+
 	config.keys = {
-		-- activate resize pane
-		{
-			key = "r",
-			mods = "LEADER",
-			action = act.ActivateKeyTable({
-				name = "resize_pane",
-				one_shot = false,
-			}),
-		},
-		{ key = "d", mods = "LEADER",      action = wezterm.action.ShowDebugOverlay },
-		-- Create a new workspace with a random name and switch to it
-		{
-			key = "n",
-			mods = "LEADER",
-			action = act.PromptInputLine({
-				description = wezterm.format({
-					{ Attribute = { Intensity = "Bold" } },
-					{ Foreground = { Color = theme.alert } },
-					{ Text = " Enter name for new workspace" },
-				}),
-				action = wezterm.action_callback(function(window, pane, line)
-					if line then
-						window:perform_action(
-							act.SwitchToWorkspace({
-								name = line,
-							}),
-							pane
-						)
-					end
-				end),
-			}),
-		},
+		-- workspaces
+		{ key = "k", mods = "CMD", action = act.ShowLauncherArgs({ flags = "FUZZY|WORKSPACES" }) },
+		{ key = "k", mods = "CMD|SHIFT", action = act.SwitchToWorkspace },
+		{ key = "s", mods = "LEADER", action = rename_workspace },
 
-		{
-			key = "x",
-			mods = "LEADER",
-			action = wezterm.action.ActivateCopyMode,
-		},
+		-- windows
+		{ key = "n", mods = "CMD|SHIFT", action = act.SpawnWindow },
+		{ key = "f", mods = "CTRL|CMD", action = act.ToggleFullScreen },
 
-		{
-			key = "k",
-			mods = "LEADER",
-			action = act.ShowLauncherArgs({
-				flags = "FUZZY|WORKSPACES",
-			}),
-		},
+		-- tabs (cmd+1..9 go to, ctrl+cmd+1..8 move: added below)
+		{ key = "t", mods = "CMD", action = act.SpawnTab("CurrentPaneDomain") },
+		{ key = "w", mods = "CMD|SHIFT", action = act.CloseCurrentTab({ confirm = true }) },
+		{ key = "Tab", mods = "CTRL", action = act.ActivateTabRelative(1) },
+		{ key = "Tab", mods = "CTRL|SHIFT", action = act.ActivateTabRelative(-1) },
+		{ key = "t", mods = "LEADER", action = rename_tab },
 
-		-- Swap Panes
-		{
-			key = "m",
-			mods = "LEADER",
-			action = act.PaneSelect({ mode = "SwapWithActiveKeepFocus" }),
-		},
+		-- panes (ctrl+hjkl focus: smart-splits, below)
+		{ key = "Enter", mods = "CMD", action = split_auto },
+		{ key = "h", mods = "CTRL|CMD", action = act.SplitPane({ direction = "Left" }) },
+		{ key = "j", mods = "CTRL|CMD", action = act.SplitPane({ direction = "Down" }) },
+		{ key = "k", mods = "CTRL|CMD", action = act.SplitPane({ direction = "Up" }) },
+		{ key = "l", mods = "CTRL|CMD", action = act.SplitPane({ direction = "Right" }) },
+		{ key = "w", mods = "CMD", action = act.CloseCurrentPane({ confirm = true }) },
+		{ key = "Enter", mods = "CTRL", action = act.TogglePaneZoomState },
+		{ key = "r", mods = "LEADER", action = act.ActivateKeyTable({ name = "resize_pane", one_shot = false }) },
+		{ key = "m", mods = "LEADER", action = act.PaneSelect({ mode = "SwapWithActiveKeepFocus" }) },
 
-		-- splitting
+		-- agent, editor and diff, in the focused pane's directory
+		{ key = "i", mods = "CMD", action = act.SplitPane({ direction = "Right", command = interactive("claude") }) },
+		{ key = "i", mods = "CMD|SHIFT", action = act.SpawnCommandInNewTab(interactive("claude")) },
 		{
-			key = "s",
-			mods = "LEADER",
-			action = wezterm.action({
-				SplitVertical = {
-					domain = "CurrentPaneDomain",
-				},
-			}),
-		},
-		{
-			key = "S",
-			mods = "LEADER|SHIFT",
-			action = wezterm.action.SplitPane({
-				direction = "Up",
-			}),
-		},
-		{
-			key = "V",
-			mods = "LEADER|SHIFT",
-			action = wezterm.action.SplitPane({
-				direction = "Left",
-			}),
-		},
-		{
-			key = "v",
-			mods = "LEADER",
-			action = act({ SplitHorizontal = { domain = "CurrentPaneDomain" } }),
-		},
-		-- activate copy mode or vim mode
-		{
-			key = "y",
-			mods = "LEADER",
-			action = wezterm.action.ActivateCopyMode,
-		},
-
-		-- rename tab
-		{
-			key = ",",
-			mods = "LEADER",
-			action = act.PromptInputLine({
-				description = wezterm.format({
-					{ Attribute = { Intensity = "Bold" } },
-					{ Foreground = { Color = theme.alert } },
-					{ Text = " New tab name:" },
-				}),
-				---@diagnostic disable-next-line: unused-local
-				action = wezterm.action_callback(function(window, pane, line)
-					if line then
-						window:active_tab():set_title(line)
-					end
-				end),
-			}),
-		},
-		-- close current pane with cmd+q
-		{
-			key = "q",
+			key = "e",
 			mods = "CMD",
-			action = wezterm.action.CloseCurrentPane({ confirm = true }),
+			action = act.SplitPane({ direction = "Right", command = interactive('exec "${EDITOR:-nvim}"') }),
 		},
-		-- close current tab with leader+q
-		{
-			key = "q",
-			mods = "LEADER",
-			action = wezterm.action.CloseCurrentTab({ confirm = true }),
-		},
-		-- prevent closing with cmd+w
-		{
-			key = "w",
-			mods = "CMD",
-			action = wezterm.action.Nop,
-		},
-		-- rename workspace
-		{
-			key = "$",
-			mods = "LEADER",
-			action = act.PromptInputLine({
-				description = wezterm.format({
-					{ Attribute = { Intensity = "Bold" } },
-					{ Foreground = { Color = theme.alert } },
-					{ Text = " Rename workspace name:" },
-				}),
-				---@diagnostic disable-next-line: unused-local
-				action = wezterm.action_callback(function(window, pane, line)
-					if line then
-						wezterm.mux.rename_workspace(wezterm.mux.get_active_workspace(), line)
-					end
-				end),
-			}),
-		},
-		-- prev/next tab
-		{
-			key = "[",
-			mods = "LEADER",
-			action = act.ActivateTabRelative(-1),
-		},
+		{ key = "d", mods = "CMD", action = act.SpawnCommandInNewTab(interactive("exec nvim -c DiffviewOpen")) },
 
-		{
-			key = "]",
-			mods = "LEADER",
-			action = act.ActivateTabRelative(1),
-		},
-		-- enter copy mode
-		{ key = "c", mods = "LEADER", action = act.ActivateCopyMode },
-		-- scroll half page up/down
-		{ key = "k", mods = "CMD",    action = act.ScrollByPage(-0.5) },
-		{ key = "j", mods = "CMD",    action = act.ScrollByPage(0.5) },
-		-- resizing (full screen)
-		{
-			mods = "LEADER",
-			key = "Enter",
-			action = wezterm.action.TogglePaneZoomState,
-		},
+		-- clipboard, copy mode, search
+		{ key = "c", mods = "CMD", action = act.CopyTo("Clipboard") },
+		{ key = "v", mods = "CMD", action = act.PasteFrom("Clipboard") },
+		{ key = "c", mods = "CMD|SHIFT", action = act.ActivateCopyMode },
+		{ key = "f", mods = "CMD", action = act.Search("CurrentSelectionOrEmptyString") },
+
+		-- scrollback
+		{ key = "UpArrow", mods = "CMD", action = act.ScrollToPrompt(-1) },
+		{ key = "DownArrow", mods = "CMD", action = act.ScrollToPrompt(1) },
+		{ key = "PageUp", mods = "CMD", action = act.ScrollByPage(-1) },
+		{ key = "PageDown", mods = "CMD", action = act.ScrollByPage(1) },
+		{ key = "Home", mods = "CMD", action = act.ScrollToTop },
+		{ key = "End", mods = "CMD", action = act.ScrollToBottom },
+
+		-- line editing
+		{ key = "Backspace", mods = "CMD", action = act.SendKey({ key = "u", mods = "CTRL" }) },
+		{ key = "LeftArrow", mods = "CMD", action = act.SendKey({ key = "a", mods = "CTRL" }) },
+		{ key = "RightArrow", mods = "CMD", action = act.SendKey({ key = "e", mods = "CTRL" }) },
+		{ key = "LeftArrow", mods = "ALT", action = act.SendKey({ key = "b", mods = "ALT" }) },
+		{ key = "RightArrow", mods = "ALT", action = act.SendKey({ key = "f", mods = "ALT" }) },
+		{ key = "a", mods = "LEADER|CTRL", action = act.SendKey({ key = "a", mods = "CTRL" }) },
+
+		-- font size
+		{ key = "=", mods = "CMD", action = act.IncreaseFontSize },
+		{ key = "-", mods = "CMD", action = act.DecreaseFontSize },
+		{ key = "0", mods = "CMD", action = act.ResetFontSize },
+
+		-- app
+		{ key = "p", mods = "CMD|SHIFT", action = act.ActivateCommandPalette },
+		{ key = "r", mods = "CMD", action = act.ReloadConfiguration },
+		{ key = "d", mods = "LEADER", action = act.ShowDebugOverlay },
+		{ key = "h", mods = "CMD", action = act.HideApplication },
+		{ key = "m", mods = "CMD", action = act.Hide },
+		{ key = "q", mods = "CMD", action = act.QuitApplication },
 	}
 
+	for i = 1, 9 do
+		table.insert(config.keys, {
+			key = tostring(i),
+			mods = "CMD",
+			action = act.ActivateTab(i == 9 and -1 or i - 1),
+		})
+	end
+
 	for i = 1, 8 do
-		-- CTRL+CMD + number to move tab to that position
 		table.insert(config.keys, {
 			key = tostring(i),
 			mods = "CTRL|CMD",
-			action = wezterm.action.MoveTab(i - 1),
+			action = act.MoveTab(i - 1),
 		})
 	end
 
