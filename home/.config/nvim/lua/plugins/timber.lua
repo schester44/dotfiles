@@ -1,3 +1,7 @@
+vim.pack.add {
+  'https://github.com/schester44/timber.nvim',
+}
+
 require('timber').setup {
   log_templates = {
     default = {

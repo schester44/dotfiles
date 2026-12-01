@@ -1,3 +1,7 @@
+vim.pack.add {
+  'https://github.com/folke/flash.nvim',
+}
+
 require('flash').setup {
   ---@type Flash.Config
   highlight = { backdrop = true },

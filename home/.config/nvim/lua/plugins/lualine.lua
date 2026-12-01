@@ -66,6 +66,11 @@ if vim.g.vscode then
   return
 end
 
+vim.pack.add {
+  'https://github.com/nvim-tree/nvim-web-devicons',
+  'https://github.com/nvim-lualine/lualine.nvim',
+}
+
 -- adds a border for inactive windows
 vim.opt.fillchars = {
   stl = ' ',
@@ -116,7 +121,7 @@ require('lualine').setup {
     },
     lualine_x = {},
     lualine_y = { 'branch' },
-    lualine_z = { copilot_status },
+    lualine_z = vim.g.copilot_enabled and { copilot_status } or {},
   },
   inactive_sections = {
     lualine_a = {

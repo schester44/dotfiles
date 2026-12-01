@@ -1,3 +1,7 @@
+vim.pack.add {
+  { src = 'https://github.com/obsidian-nvim/obsidian.nvim', version = vim.version.range '*' }, -- latest release
+}
+
 local vault_path = require('lib.paths').vault
 
 -- obsidian.nvim's setup is deferred until it's needed: the first markdown

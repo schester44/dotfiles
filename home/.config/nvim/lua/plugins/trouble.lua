@@ -2,6 +2,10 @@ if vim.g.vscode then
   return
 end
 
+vim.pack.add {
+  'https://github.com/folke/trouble.nvim',
+}
+
 require('trouble').setup {}
 
 vim.keymap.set('n', '<leader>dw', '<cmd>Trouble diagnostics toggle<cr>', { desc = 'All Diagnostics (Trouble)' })

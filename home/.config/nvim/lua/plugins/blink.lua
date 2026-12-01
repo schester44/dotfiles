@@ -2,6 +2,11 @@ if vim.g.vscode then
   return
 end
 
+vim.pack.add {
+  { src = 'https://github.com/saghen/blink.cmp', version = vim.version.range '1.*' }, -- tagged release: prebuilt fuzzy binary
+  'https://github.com/folke/lazydev.nvim',
+}
+
 local ui = require 'lib.ui'
 
 ---@module 'blink.cmp'
@@ -11,10 +16,13 @@ require('blink.cmp').setup {
     preset = 'enter',
     ['<Tab>'] = {
       function()
-        -- copilot.lua is currently disabled (see plugins/copilot.lua)
-        local ok, copilot_suggestion = pcall(require, 'copilot.suggestion')
+        if not vim.g.copilot_enabled then
+          return
+        end
 
-        if ok and copilot_suggestion.is_visible() then
+        local copilot_suggestion = require 'copilot.suggestion'
+
+        if copilot_suggestion.is_visible() then
           copilot_suggestion.accept()
           return true
         end

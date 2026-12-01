@@ -1,3 +1,7 @@
+vim.pack.add {
+  'https://github.com/nanozuki/tabby.nvim',
+}
+
 require('tabby').setup {
   preset = 'tab_only',
 }

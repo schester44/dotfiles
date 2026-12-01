@@ -1,5 +1,12 @@
--- Disabled: not in the vim.pack.add list and not required from plugins/init.lua.
--- To enable, uncomment both lines there.
+-- Toggled by vim.g.copilot_enabled (config/options.lua)
+if not vim.g.copilot_enabled then
+  return
+end
+
+vim.pack.add {
+  'https://github.com/zbirenbaum/copilot.lua',
+}
+
 local palette = require 'grapelean.palette'
 
 vim.api.nvim_set_hl(0, 'CopilotSuggestion', { fg = palette.gray, bg = nil })

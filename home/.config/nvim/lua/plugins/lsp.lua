@@ -1,3 +1,7 @@
+vim.pack.add {
+  'https://github.com/nemanjamalesija/ts-expand-hover.nvim',
+}
+
 ---@diagnostic disable: unused-local
 require('ts_expand_hover').setup {
   keymaps = { hover = 'gK' },
@@ -7,8 +11,15 @@ if vim.g.vscode then
   return
 end
 
+vim.pack.add {
+  'https://github.com/williamboman/mason.nvim',
+  'https://github.com/williamboman/mason-lspconfig.nvim',
+  'https://github.com/neovim/nvim-lspconfig',
+  'https://github.com/j-hui/fidget.nvim',
+}
+
 vim.api.nvim_create_autocmd('LspAttach', {
-  group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
+  group = vim.api.nvim_create_augroup('lsp-attach', { clear = true }),
   callback = function(event)
     local map = function(keys, func, desc, mode)
       mode = mode or 'n'
@@ -30,7 +41,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     local client = vim.lsp.get_client_by_id(event.data.client_id)
 
     if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
-      local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
+      local highlight_augroup = vim.api.nvim_create_augroup('lsp-highlight', { clear = false })
       vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
         buffer = event.buf,
         group = highlight_augroup,
@@ -44,10 +55,10 @@ vim.api.nvim_create_autocmd('LspAttach', {
       })
 
       vim.api.nvim_create_autocmd('LspDetach', {
-        group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
+        group = vim.api.nvim_create_augroup('lsp-detach', { clear = true }),
         callback = function(event2)
           vim.lsp.buf.clear_references()
-          vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
+          vim.api.nvim_clear_autocmds { group = 'lsp-highlight', buffer = event2.buf }
         end,
       })
     end
@@ -60,22 +71,36 @@ require('fidget').setup {
   notification = { window = { winblend = 0, relative = 'editor' } },
 }
 
+local ensure_installed = {
+  'lua_ls',
+  'eslint',
+  'jsonls',
+  'bashls',
+  'prismals',
+  'pylsp',
+  'tailwindcss',
+  'yamlls',
+  'tsgo',
+  'oxlint',
+  'oxfmt',
+  'basedpyright'
+}
+
+if vim.g.copilot_enabled then
+  table.insert(ensure_installed, 'copilot')
+end
+
 ---@diagnostic disable-next-line: missing-fields
 require('mason-lspconfig').setup {
-  ensure_installed = {
-    'lua_ls',
-    'eslint',
-    'jsonls',
-    'bashls',
-    'prismals',
-    'pylsp',
-    'tailwindcss',
-    'yamlls',
-    'copilot',
-    'tsgo',
-    'oxlint',
-    'oxfmt',
-    'basedpyright'
+  ensure_installed = ensure_installed,
+  automatic_enable = {
+    exclude = {
+      -- The mason `tsgo` package is run by lspconfig's `tsc` config (enabled
+      -- below); `tsgo` is its deprecated alias and would start a second client.
+      'tsgo',
+      -- An already-installed copilot server would otherwise still attach
+      not vim.g.copilot_enabled and 'copilot' or nil,
+    },
   },
 }
 
@@ -89,76 +114,6 @@ vim.lsp.config('*', {
   },
 })
 
--- oxc (oxlint) — only activate when .oxlintrc.json exists
-vim.lsp.config('oxc', {
-  cmd = { 'oxlint', '--lsp' },
-  filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
-  root_markers = { '.oxlintrc.json' },
-  flags = {
-    debounce_text_changes = 500,
-  },
-  root_dir = function(bufnr, on_dir)
-    local root = vim.fs.root(bufnr, '.oxlintrc.json')
-    if root then
-      on_dir(root)
-    end
-    -- returning nil / not calling on_dir prevents the server from attaching
-  end,
-  on_attach = function(client, bufnr)
-    vim.api.nvim_create_autocmd('BufWritePre', {
-      buffer = bufnr,
-      callback = function()
-        if #vim.lsp.get_clients { bufnr = bufnr, name = 'oxc', id = client.id } == 0 then
-          return
-        end
-        local params = vim.lsp.util.make_range_params(0, client.offset_encoding)
-        params.context = { only = { 'source.fixAll.oxc' }, diagnostics = {} }
-        local resp = client:request_sync('textDocument/codeAction', params, 1000, bufnr)
-        for _, action in ipairs(resp and resp.result or {}) do
-          if action.edit then
-            vim.lsp.util.apply_workspace_edit(action.edit, client.offset_encoding)
-          end
-        end
-      end,
-    })
-  end,
-})
-
--- eslint — only activate when eslint config exists (and no .oxlintrc.json)
-vim.lsp.config('eslint', {
-  flags = {
-    debounce_text_changes = 500,
-  },
-  on_attach = function(client, bufnr)
-    vim.api.nvim_create_autocmd('BufWritePre', {
-      buffer = bufnr,
-      callback = function()
-        local clients = vim.lsp.get_clients { bufnr = bufnr, name = 'eslint' }
-        if #clients == 0 then
-          return
-        end
-        clients[1]:request_sync('workspace/executeCommand', {
-          command = 'eslint.applyAllFixes',
-          arguments = {
-            {
-              uri = vim.uri_from_bufnr(bufnr),
-              version = vim.lsp.util.buf_versions[bufnr],
-            },
-          },
-        }, 1000, bufnr)
-      end,
-    })
-  end,
-})
-
--- Enable both — oxc only when .oxlintrc.json exists in the project
-vim.lsp.enable 'oxc'
-vim.lsp.enable 'eslint'
--- Required for ts-expand-hover.nvim expansion with the TS7 server
-vim.lsp.config('tsgo', {
-  capabilities = { experimental = { hoverVerbosityLevel = true } },
-  settings = { ['js/ts'] = { maximumHoverLength = 5000 } },
-})
-vim.lsp.enable 'tsgo'
-vim.lsp.enable 'prismals'
-vim.lsp.enable 'basedpyright'
+-- Per-server settings live in after/lsp/<name>.lua. `after/` so they are
+-- merged over nvim-lspconfig's defaults rather than under them.
+vim.lsp.enable { 'oxc', 'eslint', 'tsc', 'prismals', 'basedpyright' }

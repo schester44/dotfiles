@@ -1,3 +1,8 @@
+vim.pack.add {
+  'https://github.com/MunifTanjim/nui.nvim',
+  'https://github.com/vuki656/package-info.nvim',
+}
+
 require('package-info').setup {
   hide_up_to_date = true, -- only annotate outdated dependencies
 }

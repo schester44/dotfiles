@@ -1,3 +1,9 @@
+vim.pack.add {
+  'https://github.com/trevorhauter/gitportal.nvim',
+  'https://github.com/nvim-lua/plenary.nvim',
+  'https://github.com/NeogitOrg/neogit',
+}
+
 local set = vim.keymap.set
 
 -- gitportal
@@ -21,6 +27,11 @@ set('n', '<leader>gg', '<cmd>Neogit<cr>', { desc = 'Neogit' })
 if vim.g.vscode then
   return
 end
+
+vim.pack.add {
+  'https://github.com/dlyongemallo/diffview-plus.nvim',
+  'https://github.com/lewis6991/gitsigns.nvim',
+}
 
 -- diffview
 vim.opt.diffopt = {

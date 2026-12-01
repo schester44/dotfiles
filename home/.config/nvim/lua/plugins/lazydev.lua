@@ -2,12 +2,10 @@ if vim.g.vscode then
   return
 end
 
+vim.pack.add {
+  'https://github.com/folke/lazydev.nvim',
+}
+
 -- `lazydev` configures Lua LSP for your Neovim config, runtime and plugins
 -- used for completion, annotations and signatures of Neovim apis
-require('lazydev').setup {
-  library = {
-    'nvim-dap-ui',
-    -- Load luvit types when the `vim.uv` word is found
-    { path = '${3rd}luvit-meta/library', words = { 'vim%.uv' } },
-  },
-}
+require('lazydev').setup {}
