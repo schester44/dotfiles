@@ -34,14 +34,14 @@ git clone https://github.com/schester44/dotfiles.git ~/.dotfiles
 ~/.dotfiles/install-ubuntu.sh                  # list the parts
 ```
 
-Parts: `base` (ripgrep, fd, fzf, bat, eza, zoxide), `zsh` (plugins, starship, `.zshrc`, login shell), `git` (`.gitconfig`, delta), `node` (nvm + LTS), `nvim` (latest release + config), `tmux`, `lazygit`, `pi`, `claude`.
+Parts: `base` (ripgrep, fd, fzf, bat, eza, zoxide), `zsh` (plugins, starship, `.zshrc`, login shell), `git` (`.gitconfig`, delta), `node` (nvm + LTS), `nvim` (latest release + config),  `lazygit`, `pi`, `claude`.
 
 ## Shared
 
 - **Neovim:** `home/.config/nvim`
 - **Zsh:** `home/.zshrc`, `home/.config/zsh` (aliases, functions, `wt` for git worktrees)
 - **Git:** `home/.gitconfig` (delta pager). Machine-specific settings go in `~/.gitconfig.local`
-- **Other configs:** tmux, starship, lazygit, pi agent (`home/.pi/agent`)
+- **Other configs:**  starship, lazygit, pi agent (`home/.pi/agent`)
 
 Local, uncommitted files: `~/.env` (secrets), `~/.zshrc.local`, `~/.gitconfig.local`.
 

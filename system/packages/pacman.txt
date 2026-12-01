@@ -25,7 +25,6 @@ wl-clipboard
 cliphist
 ripgrep
 unzip
-tmux
 fzf
 gum
 eza

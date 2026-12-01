@@ -22,7 +22,6 @@ brew install gum
 brew install gh
 brew install git-delta
 brew install lazygit
-brew install tmux
 brew install ffmpeg
 brew install cloudflared
 brew install awscli

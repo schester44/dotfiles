@@ -1,9 +1,29 @@
+-- Rex (superlogical.com/rex): at nvim's edge, move focus to the Rex pane
+-- beside it with `rex focus <direction>`. Rex's own ctrl+hjkl binding hands
+-- the key to nvim when nvim is in the foreground (~/.config/rex/init.lua).
+-- No `resize`: Rex resizes by border ratio, so alt+hjkl stays inside nvim.
+local rex_backend = {
+  name = 'rex',
+  protocol_version = '^3.0.0',
+  detect = function()
+    return vim.env.TERM_PROGRAM == 'rex' and vim.env.REX_BLOCK ~= nil
+  end,
+  move = function(direction, opts)
+    local rex = vim.env.REX_BIN_DIR and (vim.env.REX_BIN_DIR .. '/rex') or 'rex'
+    local cmd = { rex, 'focus', direction }
+    if opts and opts.at_edge == 'wrap' then
+      table.insert(cmd, '--wrap')
+    end
+    return vim.system(cmd, { text = true }):wait(1000).code == 0
+  end,
+}
+
 return {
   'mrjones2014/smart-splits.nvim',
   dependencies = { 'smart-splits-nvim/backend-wezterm' },
   config = function()
     require('smart-splits').setup({
-      mux = { backend = 'smart-splits-backend-wezterm' },
+      mux = { backend = { rex_backend, 'smart-splits-backend-wezterm' } },
     })
 
     -- these keymaps will also accept a range,
