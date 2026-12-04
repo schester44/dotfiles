@@ -1,5 +1,5 @@
 -- Colors loaded from ~/.dotfiles/system/theme.json (symlink to active palette)
--- Swap palettes with: theme-swap <name> (e.g. theme-swap cobalt44, theme-swap grapelean)
+-- Swap palettes by repointing the symlink: ln -sf colors/cobalt44.json ~/.dotfiles/system/theme.json
 
 -- grapelean is a local plugin: pack/local/start/grapelean.nvim
 
