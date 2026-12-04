@@ -1,27 +1,33 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.8.0",
   "hideThinkingBlock": true,
-  "defaultProvider": "openai",
-  "defaultModel": "gpt-6.1-sol",
+  "defaultProvider": "claude-code",
+  "defaultModel": "claude-opus-5-5",
   "defaultThinkingLevel": "medium",
   "theme": "my-theme",
   "packages": [
     "npm:pi-subagents",
     "npm:pi-side-chat",
-    "npm:@postman/postman-plugin",
-    "https://github.com/earendil-works/pi-claude-code"
+    "https://github.com/earendil-works/pi-claude-code",
+    "npm:pi-web-access"
   ],
   "enableInstallTelemetry": false,
   "collapseChangelog": true,
   "quietStartup": false,
   "fullscreenCopyOnSelect": false,
-  "showCacheMissNotices": true,
   "tuiMode": "regular",
   "deviceId": "83b67ff0-302e-4404-9e7e-9578fa59c251",
   "defaultProjectTrust": "always",
   "steeringMode": "one-at-a-time",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
-    "{\"source\":\"npm:pi-side-chat\",\"scope\":\"user\"}": "0.4.0"
+    "{\"source\":\"npm:pi-side-chat\",\"scope\":\"user\"}": "0.4.0",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0"
+  },
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
   }
 }

@@ -4,12 +4,12 @@
 local M = {}
 
 local tools = {
-  { 'rg', ':Todo, grep pickers' },
+  { 'rg',     ':Todo, grep pickers' },
   { 'zoxide', ':Zcd / :Zlcd' },
-  { 'jq', 'jsonl formatter' },
-  { 'curl', 'rest.nvim requests' },
-  { 'npx', 'formatters, code runner' },
-  { 'pi', 'pi-edit (<leader>a)' },
+  { 'jq',     'jsonl formatter' },
+  { 'curl',   'rest.nvim requests' },
+  { 'npx',    'formatters, code runner' },
+  { 'pi',     'pi-edit (<leader>a)' },
 }
 
 function M.check()

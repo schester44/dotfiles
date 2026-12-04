@@ -31,6 +31,7 @@ end
 vim.pack.add {
   'https://github.com/dlyongemallo/diffview-plus.nvim',
   'https://github.com/lewis6991/gitsigns.nvim',
+  'https://github.com/smnatale/remark.nvim',
 }
 
 -- diffview
@@ -73,6 +74,22 @@ set('n', '<leader>gd', '<cmd>DiffviewOpen<CR>', { desc = 'Diffview working chang
 set('n', '<leader>gq', '<cmd>DiffviewClose<CR>', { desc = 'Diffview close' })
 
 set('v', '<leader>gh', ':DiffviewFileHistory %<CR>', { desc = 'File history (selection)' })
+
+-- remark: review comments, exported for an AI agent or as a GitHub PR review.
+-- Review with Diffview (<leader>gd / <leader>gD) and comment in the right-hand
+-- (working tree) pane. The left pane is a diffview:// buffer and remark rejects it.
+require('remark').setup {}
+
+set({ 'n', 'x' }, '<leader>mc', '<cmd>RemarkComment<cr>', { desc = 'Comment line/selection' })
+set('n', '<leader>mf', '<cmd>RemarkComment!<cr>', { desc = 'Comment file' })
+set('n', '<leader>ml', '<cmd>RemarkComments<cr>', { desc = 'List comments' })
+set('n', '<leader>me', '<cmd>RemarkEdit<cr>', { desc = 'Edit comment' })
+set('n', '<leader>mx', '<cmd>RemarkDelete<cr>', { desc = 'Delete comment' })
+set('n', '<leader>mv', '<cmd>RemarkView<cr>', { desc = 'View review' })
+set('n', '<leader>md', '<cmd>RemarkDone<cr>', { desc = 'Copy review to clipboard' })
+set('n', '<leader>mg', '<cmd>RemarkExport github<cr>', { desc = 'Export as GitHub review' })
+set('n', '<leader>mq', '<cmd>RemarkExport quickfix<cr>', { desc = 'Comments to quickfix' })
+set('n', '<leader>mC', '<cmd>RemarkClear<cr>', { desc = 'Clear all comments' })
 
 -- gitsigns
 set('n', '<leader>gb', '<cmd>:Gitsigns blame<CR>', { desc = 'Git blame' })
