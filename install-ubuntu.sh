@@ -197,7 +197,7 @@ if [[ $# -eq 0 ]]; then
 fi
 
 if ! grep -q '^ID=ubuntu' /etc/os-release 2>/dev/null; then
-  echo "This script is for Ubuntu (use install.sh on Arch, install-mac.sh on macOS)." >&2
+  echo "This script is for Ubuntu (use install-mac.sh on macOS)." >&2
   exit 1
 fi
 
