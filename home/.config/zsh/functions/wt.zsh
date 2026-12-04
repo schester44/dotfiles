@@ -41,55 +41,51 @@ _wt_default_branch() {
   fi
 }
 
-# ─── open in wezterm ──────────────────────────────────────────────────────────
+# ─── open in rex ──────────────────────────────────────────────────────────────
 
-_wt_open_wezterm() {
+# Opens the worktree in a Rex tab: nvim on the left, pi on the right. Reuses the
+# tab if it already exists (labelled with the worktree name), and reuses the
+# current tab when it holds only this shell.
+_wt_open_rex() {
   local worktree_path="$1"
   local session_name="$2"
 
-  command -v wezterm &>/dev/null || return 0
+  [[ "$TERM_PROGRAM" == rex && -n "$REX_SESSION" ]] || return 0
+  command -v rex &>/dev/null || return 0
   # Agents (Claude, pi) run wt without a TTY; don't spawn tabs for them.
   [[ -t 1 && -z "$WT_NO_OPEN" ]] || return 0
 
-  local current_pane="$WEZTERM_PANE"
-  local reuse_tab=false
-
-  if [[ -n "$current_pane" ]]; then
-    local current_tab_id
-    current_tab_id=$(wezterm cli list --format json 2>/dev/null | python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-for p in data:
-    if p.get('pane_id') == $current_pane:
-        print(p.get('tab_id', ''))
-        break
-" 2>/dev/null)
-    if [[ -n "$current_tab_id" ]]; then
-      local pane_count
-      pane_count=$(wezterm cli list --format json 2>/dev/null | python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-print(sum(1 for p in data if p.get('tab_id') == $current_tab_id))
-" 2>/dev/null)
-      [[ "$pane_count" -eq 1 ]] && reuse_tab=true
-    fi
+  local windows existing
+  windows=$(rex window ls -s "$REX_SESSION" --json 2>/dev/null) || return 0
+  existing=$(jq -r --arg l "$session_name" \
+    '.windows[] | select(.label == $l) | .window_id' <<<"$windows" | head -1)
+  if [[ -n "$existing" ]]; then
+    _wt_info "Switching to existing tab"
+    rex focus -s "$REX_SESSION" "$existing" >/dev/null
+    return 0
   fi
 
-  if [[ "$reuse_tab" == true ]]; then
+  local pane_count
+  pane_count=$(jq -r --arg b "$REX_BLOCK" '
+    .windows[] | select([.layers[].blocks[].block_id] | index($b))
+    | [.layers[] | select(.kind == "tiled") | .blocks[]] | length' <<<"$windows")
+
+  if [[ "$pane_count" == 1 ]]; then
     _wt_info "Reusing current tab"
-    wezterm cli set-tab-title "$session_name"
+    local window_id
+    window_id=$(rex block inspect "$REX_BLOCK" --json | jq -r '.block.window_id')
+    rex window rename -s "$REX_SESSION" "$window_id" "$session_name" >/dev/null
+    rex split -s "$REX_SESSION" -b "$REX_BLOCK" --split=right -c "$worktree_path" \
+      --label pi --focus=false --interactive -- pi >/dev/null
     cd "$worktree_path" || return 1
-    e
-    wezterm cli split-pane --right --cwd "$worktree_path" -- zsh -i -c "pi"
+    nvim
   else
     _wt_info "Opening new tab"
-    local pane_id
-    pane_id=$(wezterm cli spawn --cwd "$worktree_path" -- zsh -i -c "e; exec zsh")
-    if [[ -n "$pane_id" ]]; then
-      wezterm cli set-tab-title --pane-id "$pane_id" "$session_name"
-      sleep 0.5
-      wezterm cli split-pane --right --pane-id "$pane_id" -- zsh -i -c "pi"
-    fi
+    local editor_block
+    editor_block=$(rex window new -s "$REX_SESSION" "$session_name" -c "$worktree_path" \
+      --interactive --json -- nvim | jq -r '.block_ids[0]') || return 1
+    rex split -s "$REX_SESSION" -b "$editor_block" --split=right -c "$worktree_path" \
+      --label pi --focus=false --interactive -- pi >/dev/null
   fi
 }
 
@@ -240,7 +236,7 @@ _wt_new() {
   _wt_ok "Worktree created"
 
   _wt_run_setup "$repo_root" "$worktree_path" "$session_name" "${setup_args[@]}"
-  _wt_open_wezterm "$worktree_path" "$session_name"
+  _wt_open_rex "$worktree_path" "$session_name"
 }
 
 # ─── checkout ─────────────────────────────────────────────────────────────────
@@ -342,7 +338,7 @@ _wt_checkout() {
     _wt_run_setup "$repo_root" "$worktree_path" "$session_name" "${setup_args[@]}"
   fi
 
-  _wt_open_wezterm "$worktree_path" "$session_name"
+  _wt_open_rex "$worktree_path" "$session_name"
 }
 
 # ─── list ─────────────────────────────────────────────────────────────────────

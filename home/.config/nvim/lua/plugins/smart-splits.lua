@@ -30,7 +30,9 @@ require('smart-splits').setup({
 -- these keymaps will also accept a range,
 -- for example `10<A-h>` will `resize_left` by `(10 * config.default_amount)`
 
--- Alt+hjkl matches the wezterm backend plugin, which forwards META+hjkl to nvim
+-- Alt+hjkl matches the wezterm backend plugin, which forwards META+hjkl to nvim.
+-- Rift takes Alt+hjkl on macOS, so press Ctrl+Shift+hjkl instead: Rex and
+-- WezTerm turn it into Alt+hjkl for nvim (rex/init.lua, wezterm/keymaps/init.lua).
 vim.keymap.set('n', '<A-h>', require('smart-splits').resize_left)
 vim.keymap.set('n', '<A-j>', require('smart-splits').resize_down)
 vim.keymap.set('n', '<A-k>', require('smart-splits').resize_up)

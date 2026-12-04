@@ -154,6 +154,22 @@ function M.apply(config)
 	local smart_splits = wezterm.plugin.require("https://github.com/smart-splits-nvim/backend-wezterm")
 	smart_splits.apply_to_config(config)
 
+	-- CTRL+SHIFT+hjkl resize too, since Rift takes ALT+hjkl first. In nvim this
+	-- sends ALT+hjkl, which smart-splits maps; Rift doesn't see sent keys.
+	for key, dir in pairs({ h = "Left", j = "Down", k = "Up", l = "Right" }) do
+		table.insert(config.keys, {
+			key = key,
+			mods = "CTRL|SHIFT",
+			action = wezterm.action_callback(function(win, pane)
+				if pane:get_user_vars().IS_NVIM == "true" then
+					win:perform_action(act.SendKey({ key = key, mods = "META" }), pane)
+				else
+					win:perform_action(act.AdjustPaneSize({ dir, 3 }), pane)
+				end
+			end),
+		})
+	end
+
 	return config
 end
 
