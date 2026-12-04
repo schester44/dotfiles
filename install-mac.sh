@@ -54,6 +54,9 @@ ln -sfn "$CONFIG_SOURCE/lazygit" "$CONFIG_DEST/lazygit"
 # btop
 ln -sfn "$CONFIG_SOURCE/btop" "$CONFIG_DEST/btop"
 
+# Rex
+ln -sfn "$CONFIG_SOURCE/rex" "$CONFIG_DEST/rex"
+
 # Pi (LLM agent)
 mkdir -p "$HOME/.pi/agent"
 for item in "$HOME_SOURCE/.pi/agent"/*; do

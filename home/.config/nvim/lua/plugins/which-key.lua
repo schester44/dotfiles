@@ -35,6 +35,7 @@ require('which-key').setup {
     { '<leader>g', group = 'Git',               icon = { icon = icons.git, color = 'yellow' } },
     { '<leader>h', group = 'Hunk',              icon = { icon = icons.git, color = 'yellow' } },
     { '<leader>l', group = 'LSP',               icon = { icon = icons.code, color = 'yellow' } },
+    { '<leader>m', group = 'Remark',            icon = { icon = icons.note, color = 'yellow' } },
     { '<leader>o', group = 'Obsidian',          icon = { icon = icons.note, color = 'yellow' } },
     { '<leader>r', group = 'Requests',          icon = { icon = icons.search, color = 'red' } },
     { '<leader>s', group = 'Search',            icon = { icon = icons.search, color = 'yellow' } },

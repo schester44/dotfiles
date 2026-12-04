@@ -100,3 +100,15 @@ autocmd({ 'FileType', 'BufWinEnter' }, {
     end
   end,
 })
+
+autocmd('VimEnter', {
+  desc = 'Show startup time',
+  once = true,
+  callback = function()
+    -- Scheduled so it lands after the first draw (the starter clears messages)
+    vim.schedule(function()
+      local ms = (vim.uv.hrtime() - vim.g.start_time) / 1e6
+      vim.api.nvim_echo({ { ('󱐋 started in %.0f ms'):format(ms), 'Comment' } }, false, {})
+    end)
+  end,
+})
