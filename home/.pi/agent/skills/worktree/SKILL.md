@@ -5,7 +5,7 @@ description: "Create, list, switch and delete git worktrees with the `wt` shell 
 
 # Git Worktree Skill (`wt`)
 
-The `wt` command is a zsh function (defined in `~/.config/zsh/functions/wt.zsh`) that wraps `git worktree` with ergonomic defaults, WezTerm integration, and per-repo setup/teardown scripts.
+The `wt` command is a zsh function (defined in `~/.config/zsh/functions/wt.zsh`) that wraps `git worktree` with ergonomic defaults, Rex integration, and per-repo setup/teardown scripts.
 
 ## Use `wt`, not raw `git worktree`
 
@@ -14,7 +14,7 @@ Always create and list worktrees with `wt`, so the branch, path, fetch and `.age
 - **Claude Code:** `wt` works in the Bash tool (it runs zsh with the user's functions loaded). Call it directly: `wt new my-feature`.
 - **pi / plain `bash`:** run it through zsh: `zsh -ic 'wt new my-feature'`.
 
-When there's no TTY (any agent), `wt` skips opening WezTerm tabs. `wt delete` asks for confirmation, so an agent can't run it: ask the user to run `wt delete <name>`, or use the git equivalent below only when told to clean up.
+When there's no TTY (any agent), `wt` skips opening Rex tabs. `wt delete` asks for confirmation, so an agent can't run it: ask the user to run `wt delete <name>`, or use the git equivalent below only when told to clean up.
 
 The `git worktree` snippets below show what each command does. Fall back to them only if `wt` fails.
 
@@ -152,16 +152,19 @@ if [ -f "$SETUP" ]; then
 fi
 ```
 
-## WezTerm Integration
+## Rex Integration
 
-When run interactively, `wt new` and `wt checkout` automatically:
+When run interactively inside Rex, `wt new` and `wt checkout` automatically:
 
-1. Open the worktree in a new WezTerm tab (or reuse the current tab if it has only one pane)
-2. Set the tab title to the worktree name
-3. Open the editor (`e`) in the left pane
+1. Switch to the worktree's tab if one is already open (tabs are named after the worktree)
+2. Otherwise open a new Rex tab named after the worktree (or reuse the current tab if it has only one pane)
+3. Open nvim in the left pane
 4. Start `pi` in a right split pane
 
 This only happens in an interactive terminal. Set `WT_NO_OPEN=1` to skip it there too.
+
+Rex's command palette also has **Worktrees…** (`ctrl+a w`), **Delete Worktree…** (`ctrl+a W`) and
+**Review Pull Request…** (`ctrl+a p`), which run `wt` for you (`~/.config/rex/workflows.lua`).
 
 ## Common Workflows
 
