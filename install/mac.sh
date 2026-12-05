@@ -53,15 +53,6 @@ gum spin --spinner dot --title "Installing Node via nvm..." -- bash -c '
 '
 
 # -----------------------------------------------------------
-# npm global packages
-# -----------------------------------------------------------
-gum spin --spinner dot --title "Installing global npm packages..." -- bash -c "
-  export NVM_DIR=\"\$HOME/.nvm\"
-  source \"\$(brew --prefix nvm)/nvm.sh\"
-  xargs < '$DOTFILES/install/npm.txt' npm install -g
-"
-
-# -----------------------------------------------------------
 # Fonts
 # -----------------------------------------------------------
 gum spin --spinner dot --title "Installing fonts..." -- bash -c '
