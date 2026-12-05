@@ -68,5 +68,4 @@ local function open_mini_files()
   MiniFiles.open(vim.api.nvim_buf_get_name(0))
 end
 
-vim.keymap.set('n', '_', open_mini_files, { desc = 'Open mini.files (current file)' })
 vim.keymap.set('n', '-', open_mini_files, { desc = 'Open mini.files (current file)' })
