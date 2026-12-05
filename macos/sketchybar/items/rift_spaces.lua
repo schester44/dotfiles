@@ -79,7 +79,7 @@ sbar.exec(QUERY .. " | jq -r '.[] | \"\\(.name)|\\(.is_active)\"'", function(out
 				padding_right = is_last and 0 or 14,
 			},
 			background = {
-				color = ws.active and 0x60967EFB or 0x00000000,
+				color = ws.active and 0x40FFFFFF or 0x00000000,
 				corner_radius = style.space_highlight.corner_radius,
 				height = style.space_highlight.height,
 			},
@@ -98,7 +98,7 @@ sbar.exec(QUERY .. " | jq -r '.[] | \"\\(.name)|\\(.is_active)\"'", function(out
 			space:set({
 				icon = { highlight = selected },
 				label = { highlight = selected },
-				background = { color = selected and 0x60967EFB or 0x00000000 },
+				background = { color = selected and 0x40FFFFFF or 0x00000000 },
 			})
 
 			-- rift's event doesn't carry PREV_WORKSPACE, so refresh every space
