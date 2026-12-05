@@ -17,3 +17,11 @@ node_modules/
 
 # Nvim plugin lock file (optional — remove this line if you want to pin versions)
 # home/.config/nvim/lazy-lock.json
+
+# Compatibility link for Raycast script commands registered at the old path
+platform/
+# Compatibility link: the desktop picture was set from the old path
+/wallpaper.jpg
+
+# Written by `rex terminfo setup`, with paths for this machine
+home/.config/rex/ssh_config

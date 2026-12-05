@@ -23,13 +23,13 @@ bars overlap on your system.
 ## Install or reinstall
 
 ```sh
-bash ~/.dotfiles/platform/macos/sketchybar/install-toggle.sh
+bash ~/.dotfiles/macos/sketchybar/install-toggle.sh
 sketchybar --reload
 ```
 
 The installer clones the fork into a temporary directory, checks out its `main`,
 runs tests, builds a release binary, and installs it in `~/.local/bin`.
-It is also called by `install-mac.sh`. Homebrew's original binary is left intact
+It is also called by `install/mac.sh`. Homebrew's original binary is left intact
 and is not used by this config.
 
 ## Maintain the fork

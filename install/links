@@ -1,0 +1,31 @@
+# What install/link.sh links, one per line:
+#
+#   <group>  <source, relative to the repo>  <destination, relative to ~>
+#
+# Groups:
+#   all     every machine (install/ubuntu.sh links these with its rex part)
+#   mac     macOS only
+#   linux   Linux only
+#   <part>  Linux, only when install/ubuntu.sh installs that part (zsh, git, nvim, ...);
+#           on the Mac they're linked like `all`
+#
+# A source ending in /* links each entry in that directory separately, into the
+# destination directory (for ~/.pi/agent, which also holds pi's own files).
+
+zsh      home/.zshrc                     .zshrc
+zsh      home/.config/zsh                .config/zsh
+zsh      home/.config/starship.toml      .config/starship.toml
+git      home/.gitconfig                 .gitconfig
+nvim     home/.config/nvim               .config/nvim
+lazygit  home/.config/lazygit            .config/lazygit
+pi       home/.pi/agent/*                .pi/agent
+pi       home/.pi/agent/skills/worktree  .claude/skills/worktree
+all      home/.config/rex                .config/rex
+all      home/.config/btop               .config/btop
+all      home/.config/yazi               .config/yazi
+
+mac      home/.wezterm.lua               .wezterm.lua
+mac      home/.config/wezterm            .config/wezterm
+mac      macos/rift                      .config/rift
+mac      macos/sketchybar                .config/sketchybar
+mac      macos/karabiner                 .config/karabiner

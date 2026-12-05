@@ -1,7 +1,7 @@
 local wezterm = require("wezterm")
 local M = {}
 
-local json_path = os.getenv("HOME") .. "/.dotfiles/system/theme.json"
+local json_path = os.getenv("HOME") .. "/.dotfiles/colors/theme.json"
 
 wezterm.add_to_config_reload_watch_list(json_path)
 

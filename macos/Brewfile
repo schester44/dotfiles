@@ -1,0 +1,78 @@
+# Homebrew packages for the Mac. install/mac.sh runs `brew bundle` on this.
+#
+#   brew bundle --file ~/.dotfiles/macos/Brewfile            install what's missing
+#   brew bundle check --file ~/.dotfiles/macos/Brewfile      is everything installed?
+#   brew bundle cleanup --file ~/.dotfiles/macos/Brewfile    list what's installed but not here
+#
+# Only what the dotfiles and daily work need. One-off tools stay out.
+
+tap "felixkratz/formulae"
+tap "acsandmann/tap"
+
+# Shell & CLI
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+brew "starship"
+brew "fzf"
+brew "ripgrep"
+brew "fd"
+brew "bat"
+brew "eza"
+brew "yazi"
+brew "zoxide"
+brew "jq"
+brew "gum"
+brew "gh"
+brew "git-delta"
+brew "lazygit"
+brew "ffmpeg"
+brew "cloudflared"
+brew "awscli"
+brew "gogcli"
+
+# Editor
+brew "neovim"
+brew "neovim-remote"
+brew "tree-sitter-cli"
+
+# Dev
+brew "nvm"
+brew "yarn"
+brew "cmake"
+brew "postgresql@18", restart_service: :changed
+brew "shfmt"
+brew "shellcheck"
+
+# Secrets (rbw CLI; see home/.config/zsh/secrets.zsh)
+brew "rbw"
+brew "pinentry-mac"
+
+# Vault sync (scripts/vault-sync) and the vault on remote boxes
+brew "fswatch"
+brew "syncthing", restart_service: :changed
+
+# Window management & bar
+brew "acsandmann/tap/rift"
+brew "felixkratz/formulae/sketchybar"
+brew "lua"
+
+# Apps
+cask "wezterm@nightly"
+cask "orbstack"
+cask "1password"
+cask "bitwarden"
+cask "raycast"
+cask "karabiner-elements"
+cask "jordanbaird-ice"
+cask "firefox"
+cask "obsidian"
+cask "chatgpt"
+cask "spotify"
+cask "postman"
+cask "tableplus"
+cask "imageoptim"
+cask "cleanshot"
+cask "screen-studio"
+
+# Fonts
+cask "font-jetbrains-mono-nerd-font"

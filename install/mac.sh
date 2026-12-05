@@ -2,10 +2,10 @@
 
 set -euo pipefail
 
-export DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export PATH="$DOTFILES/bin:$PATH"
 
-MAC="$DOTFILES/platform/macos"
+MAC="$DOTFILES/macos"
 
 # -----------------------------------------------------------
 # Homebrew + gum (install early for pretty output)
@@ -23,51 +23,15 @@ brew install gum 2>/dev/null
 # -----------------------------------------------------------
 # Not wrapped in gum spin: some casks prompt for a sudo password
 gum style --bold "🍺 Installing Homebrew packages"
-bash "$MAC/homebrew/brew.sh"
+brew analytics off
+brew bundle --file "$MAC/Brewfile"
 
 # -----------------------------------------------------------
-# Shared symlinks (cross-platform configs)
+# Symlinks (install/links lists them)
 # -----------------------------------------------------------
-gum style --bold "🔗 Linking shared dotfiles"
-
-HOME_SOURCE="$DOTFILES/home"
-CONFIG_SOURCE="$HOME_SOURCE/.config"
-CONFIG_DEST="$HOME/.config"
-
-mkdir -p "$CONFIG_DEST"
-
-ln -sfn "$HOME_SOURCE/.gitconfig" "$HOME/.gitconfig"
-ln -sfn "$HOME_SOURCE/.zshrc" "$HOME/.zshrc"
-ln -sfn "$CONFIG_SOURCE/nvim" "$CONFIG_DEST/nvim"
-ln -sfn "$CONFIG_SOURCE/zsh" "$CONFIG_DEST/zsh"
-
-# Wezterm
-ln -sfn "$HOME_SOURCE/.wezterm.lua" "$HOME/.wezterm.lua"
-ln -sfn "$CONFIG_SOURCE/wezterm" "$CONFIG_DEST/wezterm"
-
-# Starship
-ln -sfn "$CONFIG_SOURCE/starship.toml" "$CONFIG_DEST/starship.toml"
-
-# Lazygit
-ln -sfn "$CONFIG_SOURCE/lazygit" "$CONFIG_DEST/lazygit"
-
-# btop
-ln -sfn "$CONFIG_SOURCE/btop" "$CONFIG_DEST/btop"
-
-# Rex
-ln -sfn "$CONFIG_SOURCE/rex" "$CONFIG_DEST/rex"
-
-# Pi (LLM agent)
-mkdir -p "$HOME/.pi/agent"
-for item in "$HOME_SOURCE/.pi/agent"/*; do
-  [ -e "$item" ] && ln -sfn "$item" "$HOME/.pi/agent/$(basename "$item")"
-done
-
-# -----------------------------------------------------------
-# macOS-specific symlinks (rift, sketchybar, karabiner)
-# -----------------------------------------------------------
-gum style --bold "🔗 Linking macOS configs"
-"$MAC/link.sh"
+gum style --bold "🔗 Linking dotfiles"
+"$DOTFILES/install/link.sh"
+"$DOTFILES/install/pi-settings.sh"
 
 # -----------------------------------------------------------
 # GitHub authentication
@@ -94,7 +58,7 @@ gum spin --spinner dot --title "Installing Node via nvm..." -- bash -c '
 gum spin --spinner dot --title "Installing global npm packages..." -- bash -c "
   export NVM_DIR=\"\$HOME/.nvm\"
   source \"\$(brew --prefix nvm)/nvm.sh\"
-  xargs < '$DOTFILES/system/packages/npm.txt' npm install -g
+  xargs < '$DOTFILES/install/npm.txt' npm install -g
 "
 
 # -----------------------------------------------------------
@@ -103,7 +67,7 @@ gum spin --spinner dot --title "Installing global npm packages..." -- bash -c "
 gum spin --spinner dot --title "Installing fonts..." -- bash -c '
   FONT_DIR="$HOME/Library/Fonts"
   mkdir -p "$FONT_DIR"
-  unzip -o "'"$DOTFILES"'/system/fonts/fonts.zip" -d "$FONT_DIR"
+  unzip -o "'"$DOTFILES"'/macos/fonts.zip" -d "$FONT_DIR"
   curl -fsSL -o "$FONT_DIR/sketchybar-app-font.ttf" \
     "https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v2.0.28/sketchybar-app-font.ttf"
 '
@@ -170,7 +134,7 @@ gum style \
   "     System Settings → General → Login Items & Extensions → Driver Extensions" \
   "" \
   "  2. Import Raycast settings" \
-  "     platform/macos/config.rayconfig" \
+  "     macos/config.rayconfig" \
   "" \
   "  3. Sign into apps" \
   "     1Password, Raycast, Spotify, Firefox, Obsidian" \

@@ -18,8 +18,8 @@ NODE_BIN=$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -
 [ -n "$NODE_BIN" ] && PATH="$NODE_BIN:$PATH"
 NVIM_PATH="$HOME/.local/bin:$PATH"
 
-CONFIG="$HOME/.dotfiles/platform/macos/scratchpad/wezterm.lua"
-SESSION="$HOME/.dotfiles/platform/macos/scratchpad/session.sh"
+CONFIG="$HOME/.dotfiles/macos/scratchpad/wezterm.lua"
+SESSION="$HOME/.dotfiles/macos/scratchpad/session.sh"
 VAULT="$HOME/Documents/vaults/primary"
 
 PID=$(pgrep -f "wezterm-gui --config-file $CONFIG" | head -n1)

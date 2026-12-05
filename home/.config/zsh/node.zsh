@@ -1,3 +1,5 @@
+# Node: yarn script completion.
+
 # Yarn script tab completion
 # Completes `yarn <tab>` with scripts from package.json
 _yarn_scripts() {
