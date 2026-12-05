@@ -81,6 +81,7 @@ local ensure_installed = {
   'tailwindcss',
   'yamlls',
   'tsgo',
+  'vtsls',
   'oxlint',
   'oxfmt',
   'basedpyright'
@@ -98,6 +99,8 @@ require('mason-lspconfig').setup {
       -- The mason `tsgo` package is run by lspconfig's `tsc` config (enabled
       -- below); `tsgo` is its deprecated alias and would start a second client.
       'tsgo',
+      -- enabled below, only in projects that pin TypeScript < 7
+      'vtsls',
       -- An already-installed copilot server would otherwise still attach
       not vim.g.copilot_enabled and 'copilot' or nil,
     },
@@ -116,4 +119,10 @@ vim.lsp.config('*', {
 
 -- Per-server settings live in after/lsp/<name>.lua. `after/` so they are
 -- merged over nvim-lspconfig's defaults rather than under them.
-vim.lsp.enable { 'oxc', 'eslint', 'tsc', 'prismals', 'basedpyright' }
+vim.lsp.enable { 'oxc', 'eslint', 'prismals', 'basedpyright' }
+-- tsgo, or vtsls in projects that pin TypeScript < 7 (lib/typescript.lua)
+vim.lsp.enable(require('lib.typescript').setup())
+-- Rust: the rustup component (`rustup component add rust-analyzer`), not mason's
+if vim.fn.executable 'rust-analyzer' == 1 then
+  vim.lsp.enable 'rust_analyzer'
+end
