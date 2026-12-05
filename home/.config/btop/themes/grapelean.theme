@@ -1,4 +1,4 @@
-# Grapelean — matches ~/.dotfiles/system/theme.json (wezterm / nvim)
+# Grapelean — matches ~/.dotfiles/colors/theme.json (wezterm / nvim)
 
 theme[main_bg]=""
 theme[main_fg]="#FFFFFF"

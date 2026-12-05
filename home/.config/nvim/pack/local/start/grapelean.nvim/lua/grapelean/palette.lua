@@ -1,7 +1,7 @@
 local color = require 'grapelean.color'
 local blend = color.blend
 
-local json_path = vim.fn.expand '~/.dotfiles/system/theme.json'
+local json_path = vim.fn.expand '~/.dotfiles/colors/theme.json'
 
 local function load_json(path)
   local file = io.open(path, 'r')

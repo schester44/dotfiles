@@ -63,7 +63,7 @@ vim.keymap.set('n', '<leader>oi', function()
   vim.cmd.edit(vim.fn.expand(vault_path) .. '/Index.md')
 end, { desc = 'Obsidian Index' })
 
--- Scratchpad only (launched by platform/macos/scratchpad/toggle.sh with
+-- Scratchpad only (launched by macos/scratchpad/toggle.sh with
 -- SCRATCHPAD=1): remember the last opened vault file so it can be reopened.
 if vim.env.SCRATCHPAD == '1' then
   local state_file = vim.fn.expand '~/.local/state/scratchpad/last-file'

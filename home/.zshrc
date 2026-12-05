@@ -1,7 +1,3 @@
-# Set TERM appropriately — let tmux set its own
-if [[ -z "$TMUX" ]]; then
-  export TERM="xterm-256color"
-fi
 # Resolve DOTFILES from this symlinked .zshrc back to the repo root
 # .zshrc lives at <repo>/home/.zshrc, so go up two levels
 _zshrc="${(%):-%x}"
@@ -61,13 +57,12 @@ nvm() {
   nvm "$@"
 }
 
-# Aliases
-[ -f ~/.config/zsh/aliases.zsh ] && source ~/.config/zsh/aliases.zsh
-
-# Auto-source all function files
-for f in ~/.config/zsh/functions/*.zsh; do
-  [ -f "$f" ] && source "$f"
+# Aliases and functions: every ~/.config/zsh/*.zsh, one file per topic
+# (secrets.zsh was already loaded above, for ~/.env)
+for f in ~/.config/zsh/*.zsh(N); do
+  [[ "$f" == */secrets.zsh ]] || source "$f"
 done
+unset f
 
 # Plugins — Ubuntu (apt) paths
 [ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] && \
@@ -89,6 +84,12 @@ done
 if command -v starship &> /dev/null; then
   eval "$(starship init zsh)"
 fi
+
+# Tell the terminal the working directory after each command (OSC 7), so new
+# panes and Rex actions open where you are
+_osc7_cwd() { printf '\e]7;file://%s%s\e\\' "$HOST" "${PWD// /%20}" }
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _osc7_cwd
 
 # Bitwarden's SSH agent on the Mac; elsewhere keep the forwarded agent
 [[ "$OSTYPE" == darwin* ]] && export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"

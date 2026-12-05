@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Pick-what-you-want setup for an existing Ubuntu box (remote development).
 #
-#   ./install-ubuntu.sh nvim pi claude     # just these (plus what they need)
-#   ./install-ubuntu.sh all                # everything below
-#   ./install-ubuntu.sh                    # list the parts
+#   install/ubuntu.sh nvim pi claude     # just these (plus what they need)
+#   install/ubuntu.sh all                # everything below
+#   install/ubuntu.sh                    # list the parts
 #
 # Safe to re-run. Files it would replace are moved to <name>.bak-<timestamp>.
 
@@ -13,14 +13,11 @@
 
 set -euo pipefail
 
-DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export DOTFILES
-HOME_SRC="$DOTFILES/home"
-CONF_SRC="$HOME_SRC/.config"
 BIN="$HOME/.local/bin"
-STAMP="$(date +%Y%m%d-%H%M%S)"
 
-PARTS=(base zsh git node nvim lazygit pi claude)
+PARTS=(base zsh git node nvim lazygit pi claude rex)
 declare -A DESC=(
   [base]="ripgrep, fd, fzf, bat, eza, zoxide, jq, build tools"
   [zsh]="zsh + plugins, starship, .zshrc, login shell"
@@ -30,6 +27,7 @@ declare -A DESC=(
   [lazygit]="lazygit + config"
   [pi]="pi coding agent + ~/.pi/agent"
   [claude]="Claude Code"
+  [rex]="Rex config (~/.config/rex), and btop/yazi configs"
 )
 
 say() { printf '\033[1;35m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
@@ -40,15 +38,10 @@ usage() {
   for p in "${PARTS[@]}"; do printf '  %-8s %s\n' "$p" "${DESC[$p]}"; done
 }
 
-# link <source> <dest>: symlink, backing up whatever real file was there
-link() {
-  local src="$1" dest="$2"
-  mkdir -p "$(dirname "$dest")"
-  if [[ -e "$dest" && ! -L "$dest" ]]; then
-    mv "$dest" "$dest.bak-$STAMP"
-    echo "    backed up $dest → $dest.bak-$STAMP"
-  fi
-  ln -sfn "$src" "$dest"
+# link_group <group>: the links install/links lists for that group, backing up
+# whatever real file was there
+link_group() {
+  "$DOTFILES/install/link.sh" "$1"
 }
 
 APT_UPDATED=
@@ -106,9 +99,7 @@ part_zsh() {
   if ! command -v starship >/dev/null && [[ ! -x "$BIN/starship" ]]; then
     curl -fsSL https://starship.rs/install.sh | sh -s -- -y -b "$BIN" >/dev/null
   fi
-  link "$HOME_SRC/.zshrc" "$HOME/.zshrc"
-  link "$CONF_SRC/zsh" "$HOME/.config/zsh"
-  link "$CONF_SRC/starship.toml" "$HOME/.config/starship.toml"
+  link_group zsh
   local zsh_path
   zsh_path="$(command -v zsh)"
   if [[ "$(getent passwd "$USER" | cut -d: -f7)" != "$zsh_path" ]]; then
@@ -120,7 +111,7 @@ part_zsh() {
 part_git() {
   say "git"
   apt_install git git-delta
-  link "$HOME_SRC/.gitconfig" "$HOME/.gitconfig"
+  link_group git
 }
 
 part_node() {
@@ -153,32 +144,37 @@ part_nvim() {
   fi
   sudo ln -sfn "$dir/bin/nvim" /usr/local/bin/nvim
   echo "    $(nvim --version | head -1)"
-  # rest.nvim installs its rocks with luarocks
-  apt_install luarocks
   # nvim-treesitter (main branch) compiles parsers with the tree-sitter CLI
   load_node
   command -v tree-sitter >/dev/null || npm install -g --silent tree-sitter-cli
-  link "$CONF_SRC/nvim" "$HOME/.config/nvim"
+  link_group nvim
+  # The first vim.pack.add() installs every plugin in nvim-pack-lock.json, at
+  # its locked revision, and runs their build steps (lua/plugins/init.lua).
+  # Headless, it installs without asking.
   echo "    installing plugins…"
-  { nvim --headless '+Lazy! restore' +qa && nvim --headless '+Lazy! build rest.nvim' +qa; } >/dev/null 2>&1 ||
-    echo "    (plugin install had errors; open nvim and run :Lazy)"
+  nvim --headless +qa >/dev/null 2>&1 ||
+    echo "    (plugin install had errors; open nvim to see them, or run :PackUpdate)"
 }
 
 part_lazygit() {
   say "lazygit"
   apt_install lazygit
-  link "$CONF_SRC/lazygit" "$HOME/.config/lazygit"
+  link_group lazygit
 }
 
 part_pi() {
   need node
   say "pi"
   load_node
-  xargs npm install -g --silent <"$DOTFILES/system/packages/npm.txt"
-  local item
-  for item in "$HOME_SRC/.pi/agent"/*; do
-    link "$item" "$HOME/.pi/agent/$(basename "$item")"
-  done
+  xargs npm install -g --silent <"$DOTFILES/install/npm.txt"
+  link_group pi
+  "$DOTFILES/install/pi-settings.sh"
+}
+
+part_rex() {
+  say "rex"
+  apt_install jq
+  link_group all
 }
 
 part_claude() {
@@ -197,7 +193,7 @@ if [[ $# -eq 0 ]]; then
 fi
 
 if ! grep -q '^ID=ubuntu' /etc/os-release 2>/dev/null; then
-  echo "This script is for Ubuntu (use install-mac.sh on macOS)." >&2
+  echo "This script is for Ubuntu (use install/mac.sh on macOS)." >&2
   exit 1
 fi
 
