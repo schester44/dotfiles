@@ -1,0 +1,358 @@
+#!/usr/bin/env bash
+# Point <name>.<domain> at a local dev server: adds a Pi-hole local DNS record
+# and an Nginx Proxy Manager proxy host (HTTPS via an existing wildcard cert).
+#
+# Settings and credentials live outside this repo, in
+# ${XDG_CONFIG_HOME:-~/.config}/devhost/config  (run `devhost init`).
+# Needs: bash, curl, jq.
+
+set -euo pipefail
+
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/devhost/config"
+
+usage() {
+  cat <<'EOF'
+Usage: devhost <command> [args]
+
+Commands:
+  add <name> <port> [options]   Create or update <name>.<domain> → this machine:<port>
+      --host <ip|hostname>        Forward to another host (default: this machine's LAN IP)
+      --https                     Upstream speaks HTTPS (default: http)
+      --force                     Take over a name that forwards somewhere else
+  rm <name> [--force]           Remove the proxy host and DNS record
+  ls [--all]                    List proxy hosts forwarding to this machine (--all: every host)
+  init                          Write a config template to ~/.config/devhost/config
+  -h, --help                    Show this help
+
+<name> can be "myapp" or "myapp.<domain>".
+
+Examples:
+  devhost add myapp 3000        # https://myapp.<domain> → <this machine>:3000
+  devhost add api 8080 --host 192.168.1.50
+  devhost rm myapp
+EOF
+}
+
+die() { echo "devhost: $*" >&2; exit 1; }
+info() { echo "  $*"; }
+
+# ── Config ────────────────────────────────────────────────────────────
+
+cmd_init() {
+  if [ -e "$CONFIG_FILE" ]; then
+    die "$CONFIG_FILE already exists"
+  fi
+  mkdir -p "$(dirname "$CONFIG_FILE")"
+  (umask 077; cat >"$CONFIG_FILE" <<'EOF'
+# devhost settings. Keep this file out of git (it holds credentials).
+
+# Your domain; dev sites become <name>.$DEVHOST_DOMAIN
+DEVHOST_DOMAIN=example.com
+
+# IP the DNS records point at: the machine running Nginx Proxy Manager
+DEVHOST_DNS_TARGET=192.168.1.10
+
+# Where proxied traffic goes when --host isn't given (default: this machine's LAN IP)
+# DEVHOST_FORWARD_HOST=
+
+# Nginx Proxy Manager admin API
+NPM_URL=https://proxy.example.com
+NPM_EMAIL=
+# Either the password itself, or a command that prints it (e.g. rbw get "Nginx Proxy Manager")
+NPM_PASSWORD=
+# NPM_PASSWORD_CMD=
+
+# Pi-hole v6 API. Use the web password, or an app password with
+# "webserver.api.app_sudo" enabled (an app password can't change config otherwise).
+PIHOLE_URL=https://pihole.example.com
+PIHOLE_PASSWORD=
+# PIHOLE_PASSWORD_CMD=
+EOF
+  )
+  echo "Wrote $CONFIG_FILE (mode 600). Fill it in, then: devhost add <name> <port>"
+}
+
+load_config() {
+  [ -f "$CONFIG_FILE" ] || die "no config at $CONFIG_FILE. Run: devhost init"
+  # shellcheck disable=SC1090
+  . "$CONFIG_FILE"
+  : "${DEVHOST_DOMAIN:?set DEVHOST_DOMAIN in $CONFIG_FILE}"
+  : "${DEVHOST_DNS_TARGET:?set DEVHOST_DNS_TARGET in $CONFIG_FILE}"
+  : "${NPM_URL:?set NPM_URL in $CONFIG_FILE}"
+  : "${NPM_EMAIL:?set NPM_EMAIL in $CONFIG_FILE}"
+  : "${PIHOLE_URL:?set PIHOLE_URL in $CONFIG_FILE}"
+  NPM_URL="${NPM_URL%/}"
+  PIHOLE_URL="${PIHOLE_URL%/}"
+  if [ -z "${NPM_PASSWORD:-}" ] && [ -n "${NPM_PASSWORD_CMD:-}" ]; then
+    NPM_PASSWORD="$(eval "$NPM_PASSWORD_CMD")"
+  fi
+  if [ -z "${PIHOLE_PASSWORD:-}" ] && [ -n "${PIHOLE_PASSWORD_CMD:-}" ]; then
+    PIHOLE_PASSWORD="$(eval "$PIHOLE_PASSWORD_CMD")"
+  fi
+  [ -n "${NPM_PASSWORD:-}" ] || die "set NPM_PASSWORD or NPM_PASSWORD_CMD in $CONFIG_FILE"
+  [ -n "${PIHOLE_PASSWORD:-}" ] || die "set PIHOLE_PASSWORD or PIHOLE_PASSWORD_CMD in $CONFIG_FILE"
+  command -v jq >/dev/null || die "jq is required"
+  command -v curl >/dev/null || die "curl is required"
+}
+
+local_ip() {
+  if [ -n "${DEVHOST_FORWARD_HOST:-}" ]; then
+    echo "$DEVHOST_FORWARD_HOST"
+    return
+  fi
+  local ip=""
+  if command -v ip >/dev/null; then
+    ip="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i=1;i<NF;i++) if ($i=="src") {print $(i+1); exit}}')"
+  else
+    # macOS: the interface that holds the default route
+    local iface
+    iface="$(route -n get default 2>/dev/null | awk '/interface:/ {print $2}')"
+    [ -n "$iface" ] && ip="$(ipconfig getifaddr "$iface" 2>/dev/null || true)"
+  fi
+  [ -n "$ip" ] || die "couldn't work out this machine's LAN IP; pass --host or set DEVHOST_FORWARD_HOST"
+  echo "$ip"
+}
+
+fqdn_for() {
+  local name="${1%.}"
+  name="$(echo "$name" | tr '[:upper:]' '[:lower:]')"
+  case "$name" in
+    *."$DEVHOST_DOMAIN") echo "$name" ;;
+    *.*) die "$name isn't under $DEVHOST_DOMAIN" ;;
+    *) echo "$name.$DEVHOST_DOMAIN" ;;
+  esac
+}
+
+# ── Nginx Proxy Manager ──────────────────────────────────────────────
+
+NPM_TOKEN=""
+
+npm_api() { # method path [json-body]
+  local method="$1" path="$2" body="${3:-}" out code
+  local args=(-sS -X "$method" -H "Authorization: Bearer $NPM_TOKEN" -H "Content-Type: application/json" -w $'\n%{http_code}')
+  [ -n "$body" ] && args+=(--data "$body")
+  out="$(curl "${args[@]}" "$NPM_URL/api$path")" || die "can't reach $NPM_URL"
+  code="${out##*$'\n'}"
+  out="${out%$'\n'*}"
+  if [ "${code:0:1}" != "2" ]; then
+    die "NPM $method $path failed ($code): $(echo "$out" | jq -r '.error.message // .' 2>/dev/null || echo "$out")"
+  fi
+  echo "$out"
+}
+
+npm_login() {
+  local body res
+  body="$(jq -n --arg i "$NPM_EMAIL" --arg s "$NPM_PASSWORD" '{identity: $i, secret: $s}')"
+  res="$(curl -sS -X POST -H "Content-Type: application/json" --data "$body" "$NPM_URL/api/tokens")" \
+    || die "can't reach $NPM_URL"
+  if [ "$(echo "$res" | jq -r '.requires_2fa // false' 2>/dev/null)" = "true" ]; then
+    die "the NPM account has 2FA on; devhost can't log in with it"
+  fi
+  NPM_TOKEN="$(echo "$res" | jq -r '.token // empty' 2>/dev/null)"
+  [ -n "$NPM_TOKEN" ] || die "NPM login failed: $(echo "$res" | jq -r '.error.message // .' 2>/dev/null || echo "$res")"
+}
+
+npm_find_host() { # fqdn → proxy host JSON, or empty
+  npm_api GET /nginx/proxy-hosts | jq -c --arg d "$1" 'map(select(.domain_names | index($d))) | first // empty'
+}
+
+npm_wildcard_cert() { # → certificate id for *.<domain>, or 0
+  npm_api GET /nginx/certificates \
+    | jq -r --arg d "*.$DEVHOST_DOMAIN" 'map(select(.domain_names | index($d))) | first | .id // 0'
+}
+
+# ── Pi-hole v6 ───────────────────────────────────────────────────────
+
+PIHOLE_SID=""
+
+pihole_login() {
+  local res
+  res="$(curl -sS -X POST -H "Content-Type: application/json" \
+    --data "$(jq -n --arg p "$PIHOLE_PASSWORD" '{password: $p}')" "$PIHOLE_URL/api/auth")" \
+    || die "can't reach $PIHOLE_URL"
+  PIHOLE_SID="$(echo "$res" | jq -r '.session.sid // empty' 2>/dev/null)"
+  [ -n "$PIHOLE_SID" ] || die "Pi-hole login failed: $(echo "$res" | jq -r '.error.message // .session.message // .' 2>/dev/null || echo "$res")"
+}
+
+pihole_logout() {
+  # Pi-hole caps concurrent sessions, so don't leave ours open
+  [ -n "$PIHOLE_SID" ] && curl -sS -o /dev/null -X DELETE -H "X-FTL-SID: $PIHOLE_SID" "$PIHOLE_URL/api/auth" || true
+}
+
+pihole_api() { # method path
+  local out code
+  out="$(curl -sS -X "$1" -H "X-FTL-SID: $PIHOLE_SID" -w $'\n%{http_code}' "$PIHOLE_URL/api$2")" \
+    || die "can't reach $PIHOLE_URL"
+  code="${out##*$'\n'}"
+  out="${out%$'\n'*}"
+  if [ "${code:0:1}" != "2" ]; then
+    local msg
+    msg="$(echo "$out" | jq -r '.error.message // .' 2>/dev/null || echo "$out")"
+    [ "$code" = "403" ] && msg="$msg (an app password needs webserver.api.app_sudo enabled to change config)"
+    die "Pi-hole $1 $2 failed ($code): $msg"
+  fi
+  echo "$out"
+}
+
+pihole_records_for() { # fqdn → matching "ip fqdn" lines
+  pihole_api GET /config/dns/hosts \
+    | jq -r --arg d "$1" '.config.dns.hosts[] | select((split(" ") | .[1:]) | index($d))'
+}
+
+urlencode() { jq -rn --arg v "$1" '$v | @uri'; }
+
+# ── Commands ─────────────────────────────────────────────────────────
+
+cmd_add() {
+  local name="" port="" host="" scheme="http" force=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --host) host="${2:?--host needs a value}"; shift 2 ;;
+      --https) scheme="https"; shift ;;
+      --force) force=1; shift ;;
+      -*) die "unknown option $1" ;;
+      *)
+        if [ -z "$name" ]; then name="$1"
+        elif [ -z "$port" ]; then port="$1"
+        else die "unexpected argument $1"; fi
+        shift ;;
+    esac
+  done
+  [ -n "$name" ] && [ -n "$port" ] || die "usage: devhost add <name> <port> [--host H] [--https] [--force]"
+  case "$port" in ''|*[!0-9]*) die "port must be a number" ;; esac
+
+  load_config
+  local fqdn; fqdn="$(fqdn_for "$name")"
+  [ -n "$host" ] || host="$(local_ip)"
+
+  npm_login
+  pihole_login
+  trap pihole_logout EXIT
+
+  # Every dev host uses the existing wildcard cert; check before changing anything
+  local cert_id
+  cert_id="$(npm_wildcard_cert)"
+  [ "$cert_id" != "0" ] || die "no *.$DEVHOST_DOMAIN certificate in NPM; add one there first"
+
+  echo "$fqdn → $scheme://$host:$port"
+
+  # Pi-hole: one record pointing at the proxy
+  local records existing_ok=0 rec
+  records="$(pihole_records_for "$fqdn")"
+  while IFS= read -r rec; do
+    [ -n "$rec" ] || continue
+    if [ "${rec%% *}" = "$DEVHOST_DNS_TARGET" ]; then
+      existing_ok=1
+    elif [ "$force" = 1 ]; then
+      pihole_api DELETE "/config/dns/hosts/$(urlencode "$rec")" >/dev/null
+      info "DNS: removed $rec"
+    else
+      die "$fqdn already resolves to ${rec%% *} in Pi-hole; use --force to replace it"
+    fi
+  done <<<"$records"
+  if [ "$existing_ok" = 1 ]; then
+    info "DNS: $fqdn → $DEVHOST_DNS_TARGET (already there)"
+  else
+    pihole_api PUT "/config/dns/hosts/$(urlencode "$DEVHOST_DNS_TARGET $fqdn")" >/dev/null
+    info "DNS: $fqdn → $DEVHOST_DNS_TARGET"
+  fi
+
+  # NPM: proxy host with the wildcard cert
+  local payload current
+  payload="$(jq -n \
+    --arg d "$fqdn" --arg s "$scheme" --arg h "$host" --argjson p "$port" --argjson c "$cert_id" '{
+      domain_names: [$d], forward_scheme: $s, forward_host: $h, forward_port: $p,
+      certificate_id: $c, ssl_forced: true, http2_support: true,
+      block_exploits: true, allow_websocket_upgrade: true, caching_enabled: false,
+      access_list_id: 0, advanced_config: "", meta: {}, locations: []
+    }')"
+
+  current="$(npm_find_host "$fqdn")"
+  if [ -n "$current" ]; then
+    local cur_host cur_id
+    cur_host="$(echo "$current" | jq -r '.forward_host')"
+    cur_id="$(echo "$current" | jq -r '.id')"
+    if [ "$cur_host" != "$host" ] && [ "$force" != 1 ]; then
+      die "$fqdn already forwards to $cur_host:$(echo "$current" | jq -r '.forward_port') in NPM; use --force to take it over"
+    fi
+    if [ "$(echo "$current" | jq -r '.domain_names | length')" != "1" ]; then
+      die "NPM host #$cur_id also serves other domains; edit it in the NPM UI instead"
+    fi
+    npm_api PUT "/nginx/proxy-hosts/$cur_id" "$payload" >/dev/null
+    info "Proxy: updated host #$cur_id"
+  else
+    npm_api POST /nginx/proxy-hosts "$payload" >/dev/null
+    info "Proxy: created host"
+  fi
+
+  info "Cert: *.$DEVHOST_DOMAIN (NPM certificate #$cert_id)"
+  echo "Ready: https://$fqdn"
+}
+
+cmd_rm() {
+  local name="" force=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --force) force=1; shift ;;
+      -*) die "unknown option $1" ;;
+      *) [ -z "$name" ] || die "unexpected argument $1"; name="$1"; shift ;;
+    esac
+  done
+  [ -n "$name" ] || die "usage: devhost rm <name> [--force]"
+
+  load_config
+  local fqdn; fqdn="$(fqdn_for "$name")"
+  npm_login
+  pihole_login
+  trap pihole_logout EXIT
+
+  local current
+  current="$(npm_find_host "$fqdn")"
+  if [ -n "$current" ]; then
+    local cur_host me
+    cur_host="$(echo "$current" | jq -r '.forward_host')"
+    me="$(local_ip)"
+    if [ "$cur_host" != "$me" ] && [ "$force" != 1 ]; then
+      die "$fqdn forwards to $cur_host, not this machine ($me); use --force if you really mean to remove it"
+    fi
+    [ "$(echo "$current" | jq -r '.domain_names | length')" = "1" ] \
+      || die "NPM host also serves other domains; edit it in the NPM UI instead"
+    npm_api DELETE "/nginx/proxy-hosts/$(echo "$current" | jq -r '.id')" >/dev/null
+    info "Proxy: removed $fqdn"
+  else
+    info "Proxy: no host for $fqdn"
+  fi
+
+  local rec found=0 records
+  records="$(pihole_records_for "$fqdn")"
+  while IFS= read -r rec; do
+    [ -n "$rec" ] || continue
+    pihole_api DELETE "/config/dns/hosts/$(urlencode "$rec")" >/dev/null
+    info "DNS: removed $rec"
+    found=1
+  done <<<"$records"
+  [ "$found" = 1 ] || info "DNS: no record for $fqdn"
+}
+
+cmd_ls() {
+  local all=0
+  [ "${1:-}" = "--all" ] && all=1
+  load_config
+  npm_login
+  local me filter
+  me="$(local_ip)"
+  if [ "$all" = 1 ]; then filter='.'; else filter='map(select(.forward_host == $me))'; fi
+  npm_api GET /nginx/proxy-hosts \
+    | jq -r --arg me "$me" "$filter"' | sort_by(.domain_names[0]) | .[]
+        | "\(.domain_names | join(","))\t\(.forward_scheme)://\(.forward_host):\(.forward_port)\(if .enabled == 0 or .enabled == false then "\t(disabled)" else "" end)"' \
+    | column -t -s $'\t'
+}
+
+case "${1:-}" in
+  add) shift; cmd_add "$@" ;;
+  rm|remove|delete) shift; cmd_rm "$@" ;;
+  ls|list) shift; cmd_ls "$@" ;;
+  init) cmd_init ;;
+  -h|--help|help|"") usage ;;
+  *) die "unknown command $1 (see devhost --help)" ;;
+esac
