@@ -60,5 +60,7 @@ require('blink.cmp').setup {
   cmdline = { enabled = false },
 
   fuzzy = { implementation = 'prefer_rust_with_warning' },
-  signature = { enabled = false },
+  -- Parameter hints while typing a call: opens on `(`, follows `,`.
+  -- <C-k> (enter preset) toggles it.
+  signature = { enabled = true, window = { border = ui.border_chars_empty } },
 }
