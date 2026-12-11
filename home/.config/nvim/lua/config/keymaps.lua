@@ -5,8 +5,12 @@ set('n', 'gT', '<Nop>')
 
 set('i', '<C-BS>', '<C-w>', { desc = 'Delete word backward' })
 
--- Clear highlights on search when pressing <Esc> in normal mode
---  See `:help hlsearch`
+local multicursor_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
+set('n', '<Esc>', function()
+  vim.api.nvim_buf_clear_namespace(0, multicursor_ns, 0, -1)
+  vim.cmd.nohlsearch()
+end, { desc = 'Clear multicursors and search highlight' })
+
 set('t', '<C-h>', '<C-\\><C-N><C-w>h', { desc = 'Move focus to the left window' })
 set('t', '<C-l>', '<C-\\><C-N><C-w>l', { desc = 'Move focus to the right window' })
 set('t', '<C-j>', '<C-\\><C-N><C-w>j', { desc = 'Move focus to the lower window' })
