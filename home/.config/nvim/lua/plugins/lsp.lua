@@ -27,7 +27,10 @@ vim.api.nvim_create_autocmd('LspAttach', {
     end
 
     map('grd', vim.lsp.buf.definition, 'Goto Definition')
-    map('gk', vim.lsp.buf.hover, 'LSP Hover')
+    map('gk', function()
+      -- 1-col padding on sides + bottom (top already has the concealed fence line)
+      vim.lsp.buf.hover { border = { '', '', '', ' ', ' ', ' ', ' ', ' ' } }
+    end, 'LSP Hover')
     -- these have been remapped under `gr` default prefix
     -- map('gr', vim.lsp.buf.references, 'Goto References')
     -- map('<leader>cr', vim.lsp.buf.rename, 'Code Rename')
@@ -79,6 +82,7 @@ local ensure_installed = {
   'prismals',
   'pylsp',
   'tailwindcss',
+  'svelte',
   'yamlls',
   'tsgo',
   'vtsls',
