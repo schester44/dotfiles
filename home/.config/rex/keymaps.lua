@@ -25,6 +25,9 @@ rex.bind("cmd+shift+i", "new_agent", { tab = true })
 rex.bind("alt+cmd+i", "fork_agent")
 rex.bind("alt+shift+cmd+i", "fork_agent", { tab = true })
 
+rex.bind("cmd+o", "file_manager")
+rex.bind("cmd+shift+o", "file_manager", { tab = true })
+
 -- ctrl+a w: worktrees
 rex.bind("ctrl+a>w>w", "worktree")
 rex.bind("ctrl+a>w>d", "worktree_delete")

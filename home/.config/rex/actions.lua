@@ -64,6 +64,21 @@ rex.action({
 	end,
 })
 
+rex.action({
+	name = "file_manager",
+	title = "File Manager (yazi)",
+	keywords = "files finder yazi browse",
+	args = { tab = "boolean?" },
+	run = function(ctx, args)
+		local dir = terminal.cwd(ctx)
+		if args.tab then
+			windows.open_tab(ctx, dir, { "yazi" })
+		else
+			windows.open_pane(ctx, dir, { "yazi" })
+		end
+	end,
+})
+
 -- the repo's worktrees, with top's own worktree first
 local function worktrees(top)
 	local items = {}
