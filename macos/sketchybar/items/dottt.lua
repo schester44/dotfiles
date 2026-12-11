@@ -2,11 +2,11 @@ local colors = require("config.colors")
 local style = require("config.styles").get()
 local visibility = require("utils.bar_visibility")
 
--- Current/next calendar event, read from Dottt's event cache (no screen
+-- Current/next calendar event, read from Dottt's agenda.json export (no screen
 -- capture). Hidden when nothing else is on today. See helpers/dottt_next.py.
 -- A pill by the clock showing "󰭦 in 1h 2m"; hovering slides the title out
 -- ("󰭦 Honeycomb in 1h 2m"). Two items under one bracket: dottt (icon + title)
--- and dottt.trailing (countdown).
+-- and dottt.trailing (countdown). Clicking either toggles Dottt's panel.
 
 local SCRIPT = os.getenv("CONFIG_DIR") .. "/helpers/dottt_next.py"
 
@@ -17,6 +17,8 @@ local COLLAPSED_W = 2
 -- Space between an expanded title and the countdown
 local GAP = 8
 local CURVE, FRAMES = "tanh", 10
+-- Dottt is a menu bar app; reopening it toggles its day panel
+local CLICK = "open -a Dottt"
 
 -- Space between this pill and the clock's, outside both brackets (a bracket's
 -- background spans its members' padding, so padding would widen the pill)
@@ -39,6 +41,7 @@ local trailing = sbar.add("item", "dottt.trailing", {
 	drawing = false,
 	padding_left = 0,
 	padding_right = 4,
+	click_script = CLICK,
 	icon = { drawing = false },
 	label = { padding_left = 0, padding_right = 14, color = colors.white, font = { size = 13.0 } },
 	background = { drawing = false },
@@ -49,6 +52,7 @@ local dottt = sbar.add("item", "dottt", {
 	drawing = false,
 	updates = true,
 	update_freq = 60,
+	click_script = CLICK,
 	padding_left = 6,
 	padding_right = 0,
 	icon = { string = ICON, color = colors.white, font = { size = 13.0 }, padding_left = 14, padding_right = 6 },

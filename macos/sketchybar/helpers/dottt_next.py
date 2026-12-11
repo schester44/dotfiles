@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print the current/next calendar event from Dottt's cache, Dottt-style.
+"""Print the current/next calendar event from Dottt's agenda.json, Dottt-style.
 
   in progress:      "Standup<TAB>12m left"
   later today:      "Honeycomb<TAB>in 1h 7m"
@@ -7,26 +7,20 @@
 
 Title and time are tab-separated so the bar item can hide the title.
 
-Reads `cachedEvents` from Dottt's preferences (com.dottt.app), a JSON list of
-Google Calendar-shaped events. That key is Dottt's internal cache, not an API:
-if a Dottt update changes it, this prints nothing rather than failing loudly.
+Reads ~/Library/Application Support/Dottt/agenda.json, the export Dottt
+(0.14.0+) keeps for other tools. Format: docs/agenda-json.md in the dottt
+repo. Anything unexpected (missing file, unknown schema) prints an empty line
+so the item hides instead of showing garbage.
 """
 
 import json
-import plistlib
-import subprocess
+import os
+import time
 from datetime import datetime
 
+AGENDA = os.path.expanduser("~/Library/Application Support/Dottt/agenda.json")
+SCHEMA = 1
 MAX_TITLE = 22
-
-
-def load_events():
-    out = subprocess.run(
-        ["defaults", "export", "com.dottt.app", "-"],
-        capture_output=True,
-        check=True,
-    ).stdout
-    return json.loads(plistlib.loads(out)["cachedEvents"])
 
 
 def duration(seconds):
@@ -38,35 +32,32 @@ def duration(seconds):
 
 
 def title(event):
-    s = " ".join((event.get("summary") or "(No title)").split())
+    s = " ".join((event.get("title") or "(No title)").split())
     return s if len(s) <= MAX_TITLE else s[: MAX_TITLE - 1].rstrip() + "…"
 
 
 def main():
-    now = datetime.now().astimezone()
-    timed = []
-    for e in load_events():
-        if e.get("hasDeclined"):
-            continue
-        start, end = e.get("start", {}), e.get("end", {})
-        if "dateTime" not in start or "dateTime" not in end:
-            continue  # all-day
-        timed.append(
-            (
-                datetime.fromisoformat(start["dateTime"]),
-                datetime.fromisoformat(end["dateTime"]),
-                e,
-            )
-        )
-    timed.sort(key=lambda t: t[0])
+    with open(AGENDA) as f:
+        agenda = json.load(f)
+    if agenda.get("schema") != SCHEMA:
+        print()
+        return
 
-    for start, end, e in timed:
+    now = time.time()
+    today = datetime.fromtimestamp(now).date()
+
+    # Same events Dottt's menu bar counts down to: timed, not declined.
+    # The file is already sorted by start.
+    for e in agenda.get("events", []):
+        if e.get("allDay") or e.get("declined"):
+            continue
+        start, end = e["startEpoch"], e["endEpoch"]
         if start <= now < end:
-            print(f"{title(e)}\t{duration((end - now).total_seconds())} left")
+            print(f"{title(e)}\t{duration(end - now)} left")
             return
         if start > now:
-            if start.astimezone().date() == now.date():
-                print(f"{title(e)}\tin {duration((start - now).total_seconds())}")
+            if datetime.fromtimestamp(start).date() == today:
+                print(f"{title(e)}\tin {duration(start - now)}")
             else:
                 print()
             return
