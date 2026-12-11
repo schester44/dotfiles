@@ -134,4 +134,15 @@ require('render-markdown').setup {
   },
   -- obsidian.nvim compatibility: don't fight over concealing
   file_types = { 'markdown' },
+  -- LSP hover/float buffers are nofile: drop code block bg + language header
+  -- so the float's own NormalFloat bg shows through
+  overrides = {
+    buftype = {
+      nofile = {
+        render_modes = true,
+        sign = { enabled = false },
+        code = { disable_background = true, border = 'none', language = false },
+      },
+    },
+  },
 }

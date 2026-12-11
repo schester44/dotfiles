@@ -23,8 +23,8 @@ hl('DiffDelete',     { fg = s.removed })
 hl('DiffText',       { fg = s.fg })
 hl('Directory',      { fg = p.blue })
 hl('ErrorMsg',       { fg = lighten(p.red) })
-hl('FloatBorder',    { fg = p.bg_dark, bg = p.bg_dark })
-hl('FloatTitle',     { fg = p.blue_light, bg = p.bg_dark })
+hl('FloatBorder',    { fg = s.bg_float, bg = s.bg_float })
+hl('FloatTitle',     { fg = p.blue_light, bg = s.bg_float })
 hl('FoldColumn',     { fg = p.bg_light })
 -- Folded text/background
 hl('Folded',         { fg = p.purple, italic = true })
@@ -42,23 +42,23 @@ hl('NonText',        { fg = p.gray_muted })
 hl('Normal',         { fg = p.white })
 
 -- Controls the background color of autocomplete popup, mini.files, whichkey, floating windows, etc
-hl('NormalFloat',    { fg = p.white, bg = p.bg_dark })
+hl('NormalFloat',    { fg = p.white, bg = s.bg_float })
 hl('NormalMode',     { fg = p.black, bg = p.yellow })
 hl('NormalNC',       { fg = p.white })
 
-hl('LazyGitFloat',  { bg = p.bg_dark })
-hl('LazyGitBorder', { fg = p.bg_dark, bg = p.bg_dark })
+hl('LazyGitFloat',  { bg = s.bg_float })
+hl('LazyGitBorder', { fg = s.bg_float, bg = s.bg_float })
 
-hl('CmpNormal',      { fg = p.white, bg = p.bg_dark })
+hl('CmpNormal',      { fg = p.white, bg = s.bg_float })
 -- Controls the color of the selected item
 hl('CmpCursorLine',  { fg = p.yellow_light, bg = p.bg })
-hl('CmpDocNormal',   { fg = p.white, bg = p.bg_dark })
+hl('CmpDocNormal',   { fg = p.white, bg = s.bg_float })
 
-hl('PMenu',          { fg = p.white, bg = p.bg_dark })
+hl('PMenu',          { fg = p.white, bg = s.bg_float })
 hl('PMenuSBar',      { bg = p.bg })
 
 hl('PmenuSel',       { fg = p.yellow_light, bg = p.bg })
-hl('PMenuThumb',     { bg = p.bg_dark })
+hl('PMenuThumb',     { bg = s.bg_float })
 
 hl('Question',       { fg = p.green })
 hl('QuickFixLine',   { bg = s.bg_selection })

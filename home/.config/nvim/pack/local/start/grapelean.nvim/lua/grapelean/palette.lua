@@ -81,14 +81,14 @@ palette.blue_light_bg     = blend(palette.blue_light, palette.bg, 0.1)
 
 local semantic = {
   bg             = palette.bg,
-  bg_float       = palette.bg_dark,
+  bg_float       = blend(palette.bg_dark, palette.bg, 0.5),
   bg_visual      = palette.bg_lighter,
   bg_cursorline  = s_raw.cursor_line,
   bg_selection   = s_raw.selection,
   fg             = palette.white,
   fg_muted       = palette.gray_muted,
   fg_dim         = palette.gray,
-  border         = palette.bg_dark,
+  border         = blend(palette.bg_dark, palette.bg, 0.5),
 
   keyword          = s_raw.keyword,
   string           = palette.green,
