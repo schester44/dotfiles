@@ -34,6 +34,7 @@ require('nvim-treesitter').install {
   'tsx',
   'prisma',
   'http',
+  'css',
 }
 
 -- Enable treesitter highlighting for all filetypes that have a parser
