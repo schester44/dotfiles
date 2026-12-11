@@ -153,7 +153,7 @@ part_nvim() {
   # Headless, it installs without asking.
   echo "    installing plugins…"
   nvim --headless +qa >/dev/null 2>&1 ||
-    echo "    (plugin install had errors; open nvim to see them, or run :PackUpdate)"
+    echo "    (plugin install had errors; open nvim to see them, or run :packupdate)"
 }
 
 part_lazygit() {
