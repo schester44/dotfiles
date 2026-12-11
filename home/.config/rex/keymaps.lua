@@ -9,7 +9,7 @@ rex.bind("ctrl+cmd+j", "pane.split.down")
 rex.bind("ctrl+cmd+k", "pane.split.up")
 rex.bind("ctrl+cmd+l", "pane.split.right")
 rex.bind("ctrl+enter", "pane.zoom")
-rex.bind("cmd+shift+a", "pane.view_activity")
+rex.bind("cmd+j", "pane.view_activity")
 
 rex.bind("cmd+shift+s", "session.new.on_host")
 
