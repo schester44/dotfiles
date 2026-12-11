@@ -53,10 +53,6 @@ for _, plug in ipairs(#pending > 0 and vim.pack.get(pending, { info = false }) o
 end
 pending = {}
 
-vim.api.nvim_create_user_command('PackUpdate', function()
-  vim.pack.update()
-end, { desc = 'Update plugins (review, then :write to apply)' })
-
 vim.api.nvim_create_user_command('PackClean', function()
   local unused = vim
     .iter(vim.pack.get())
