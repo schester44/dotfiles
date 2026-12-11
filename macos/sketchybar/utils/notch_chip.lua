@@ -60,6 +60,14 @@ local TEXT_PAD = 12
 -- item; left of it the item runs OVERLAP under the notch
 local COLLAPSED_W = { pill = 14 - 6, right = TEXT_PAD - 6 + R, left = TEXT_PAD - 6 + OVERLAP }
 local COLLAPSE_CURVE, COLLAPSE_FRAMES = "tanh", 10
+
+-- For chips that draw their icon as an image (icon.background.image): the
+-- icon's left padding per variant, and how far the notch variant is lifted.
+-- SketchyBar places such an image from the item's origin plus image.padding_left,
+-- centered on the item's y (ignoring icon.y_offset), and a fixed icon.width
+-- includes the icon's paddings. See items/rex_agents.lua.
+M.ICON_PAD = { pill = 14, left = TEXT_PAD + R, right = TEXT_PAD + OVERLAP, after = 6 }
+M.LIFT = LIFT
 -- The notch fill: wider than the notch by GROW, moved right by SHIFT
 local FILL_GROW, FILL_SHIFT = 0, 1
 
@@ -267,7 +275,7 @@ function Chip:set_tucked(tucked)
 	local collapsed_w = COLLAPSED_W[self.side]
 	self.notch:set({
 		icon = {
-			width = "dynamic",
+			width = rest.icon.width or "dynamic",
 			padding_left = rest.icon.padding_left,
 			padding_right = rest.icon.padding_right,
 			color = { alpha = self.icon_alpha },

@@ -7,6 +7,7 @@ require("items.mode")
 require("items.clock")
 require("items.battery")
 require("items.spotify")
+require("items.rex_agents")
 require("items.dottt")
 
 -- Standalone pills sit left of (outside) the clock pill's span, or the bracket
