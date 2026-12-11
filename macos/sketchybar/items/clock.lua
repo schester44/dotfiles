@@ -11,7 +11,7 @@ sbar.add("item", "right_container_spacer", {
 
 local clock = sbar.add("item", constants.items.CLOCK, {
 	position = "right",
-	update_freq = 30,
+	update_freq = 10,
 	icon = { padding_left = 0, padding_right = 0 },
 	padding_left = 0,
 })
