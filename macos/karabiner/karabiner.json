@@ -4,6 +4,32 @@
             "complex_modifications": {
                 "rules": [
                     {
+                        "description": "Option+A → Rex agents notch panel (sketchybar/PANELS.md)",
+                        "manipulators": [
+                            {
+                                "from": {
+                                    "key_code": "a",
+                                    "modifiers": { "mandatory": ["option"] }
+                                },
+                                "to": [{ "shell_command": "\"$HOME/.cache/sketchybar/notch_panel\" toggle rex_agents" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "description": "Option+S → Spotify notch panel (sketchybar/PANELS.md)",
+                        "manipulators": [
+                            {
+                                "from": {
+                                    "key_code": "s",
+                                    "modifiers": { "mandatory": ["option"] }
+                                },
+                                "to": [{ "shell_command": "\"$HOME/.cache/sketchybar/notch_panel\" toggle spotify" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
                         "description": "Caps Lock → Control when held, Escape when tapped alone",
                         "manipulators": [
                             {
