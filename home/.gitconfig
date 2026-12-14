@@ -16,6 +16,12 @@
 
 [merge]
 	conflictStyle = zdiff3
+
+[pull]
+	rebase = true
+
+[rebase]
+	autoStash = true
 [user]
 	email = schester44@gmail.com
 	name = Steve Chester
