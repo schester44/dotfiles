@@ -717,23 +717,29 @@ struct CachedImage<P: View>: View {
 struct PanelView: View {
     @ObservedObject var model: Model
     let notch: CGSize
+    let edges: (left: CGFloat, right: CGFloat)
     @State private var hovered: Int?
 
     var openHeight: CGFloat { max(model.contentHeight, notch.height + rowHeight) }
 
-    var shape: NotchShape {
+    var shape: some Shape {
         NotchShape(
-            width: model.wide ? model.width : notch.width,
+            width: model.wide ? model.width : notch.width + edges.left + edges.right,
             height: model.open ? openHeight : notch.height,
             radius: model.open ? openRadius : 10,
-            ear: model.wide ? ear : 0
+            ear: model.wide ? ear : (edges.left + edges.right > 0 ? 5 : 0)
         )
+        .offset(x: model.wide ? 0 : (edges.right - edges.left) / 2, y: 0)
     }
 
     var body: some View {
         ZStack(alignment: .top) {
             shape.fill(Color.black)
                 .shadow(color: .black.opacity(model.open ? 0.45 : 0), radius: 18, y: 8)
+                // Reveal the underlying icons as the panel settles, before orderOut.
+                .animation(model.open ? nil : .easeOut(duration: 0.09).delay(0.15)) { view in
+                    view.opacity(model.open ? 1 : 0)
+                }
             content
                 .frame(width: model.width, alignment: .top)
                 .fixedSize(horizontal: false, vertical: true)
@@ -905,7 +911,13 @@ final class Panel: NSObject, NSWindowDelegate {
             window.delegate = self
         }
         window.setFrame(frame, display: false)
-        window.contentView = FirstMouseHostingView(rootView: PanelView(model: model, notch: notch))
+        // notch_chip.lua publishes the extra width on each side of the cutout.
+        var edges: (CGFloat, CGFloat) = (0, 0)
+        if notch.width > 0, let text = try? String(contentsOfFile: cacheDir + "/notch_edges", encoding: .utf8) {
+            let widths = text.split(separator: " ").compactMap { Double($0) }
+            if widths.count == 2 { edges = (widths[0], widths[1]) }
+        }
+        window.contentView = FirstMouseHostingView(rootView: PanelView(model: model, notch: notch, edges: edges))
         self.screen = screen
         self.notch = notch
     }

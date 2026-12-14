@@ -191,6 +191,41 @@ local function merge(into, from)
 	return into
 end
 
+-- The panel host needs the resting black edges, not the hardware cutout.
+-- Measure after SketchyBar has laid out the corner windows (including the
+-- initial icon collapse), and only when chip visibility or displays change.
+local fill
+local function publish_edges()
+	local display = "display-" .. displays.notch:match("^%d+")
+	local function bounds(item)
+		local rects = item:query().bounding_rects
+		return rects and rects[display]
+	end
+	local base = bounds(fill)
+	if not base then return end
+	local x = base.origin[1] - FILL_SHIFT
+	local left, right = 0, 0
+	for _, chip in ipairs(chips) do
+		if chip.visible then
+			local rect = bounds(chip.corner)
+			if rect then
+				if chip.side == "left" then
+					left = math.max(left, x - (rect.origin[1] + CR))
+				else
+					right = math.max(right, rect.origin[1] + R - (x + NOTCH.width))
+				end
+			end
+		end
+	end
+	local path = CACHE_DIR .. "/notch_edges"
+	local f = io.open(path .. ".tmp", "w")
+	if f then
+		f:write(left, " ", right)
+		f:close()
+		os.rename(path .. ".tmp", path)
+	end
+end
+
 local Chip = {}
 Chip.__index = Chip
 
@@ -208,6 +243,11 @@ function Chip:apply_displays()
 	self.pill:set(pill)
 	self.notch:set(notch)
 	self.corner:set(notch)
+	if displays.notch ~= "" then
+		sbar.exec("sleep 0.25", function()
+			if displays.notch ~= "" then publish_edges() end
+		end)
+	end
 end
 
 -- props: item properties for both variants; `drawing` is the chip's visibility
@@ -340,7 +380,7 @@ end
 -- The width comes from an empty fixed-width label: an item with a fixed width
 -- of its own advances the next item by that width whatever its padding.
 local FILL_W = NOTCH.width + FILL_GROW
-local fill = sbar.add("item", "notch_chip.fill", {
+fill = sbar.add("item", "notch_chip.fill", {
 	position = "e",
 	drawing = false,
 	padding_left = -FILL_W + FILL_SHIFT,
