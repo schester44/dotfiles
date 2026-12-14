@@ -1,0 +1,4 @@
+{
+  "command": "/usr/bin/python3 -I \"$HOME/.config/sketchybar/helpers/dottt_panel.py\"",
+  "interval": 30
+}

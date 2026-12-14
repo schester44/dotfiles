@@ -11,11 +11,13 @@ The notch grows down into the panel and shrinks back when it closes.
 | `panels/<name>.json` | Optional: a command that produces a panel's content |
 | `macos/karabiner/karabiner.json` | Keyboard shortcuts: `notch_panel toggle <name>` |
 
-Widgets: `rex_agents` (click or ⌥A), `spotify` (hover or ⌥S; a click plays or pauses).
+Widgets: `rex_agents` (click or ⌥A; a Claude usage strip at the bottom, and a second page,
+`claude_usage`, with the detail: `helpers/claude_usage.py`), `spotify` (hover or ⌥S; a click plays or pauses),
+`dottt` (⌥C only: the calendar panel has no chip).
 
 ## Add a widget
 
-1. **Chip**: in `items/<name>.lua`:
+1. **Chip** (optional: a panel without a chip opens from its shortcut and grows from the notch; see `dottt`). In `items/<name>.lua`:
 
    ```lua
    local notch_widget = require("utils.notch_widget")
@@ -59,8 +61,10 @@ It also closes shortly after the pointer leaves it, once the pointer has been ov
 {
   "title": "Agents",          // in the menu bar band, left of the notch
   "subtitle": "2 working",    // right of the notch
-  "width": 440,               // points (max 640); the height follows the content
+  "width": 440,               // points (max 640); the height follows the content (max 800)
   "action": "…",              // optional: runs when you click the top band
+  "pages": ["rex_agents", "claude_usage"], // optional: panels to page between, this one
+                              // included. A two-finger swipe or Tab / Shift-Tab switches. The first page's shortcut closes any of them
   "blocks": [ … ]             // stacked top to bottom
 }
 ```
@@ -70,11 +74,13 @@ Icons are SF Symbol names.
 
 ### `rows`
 
-A list. ↑/↓ move through the rows, Return runs the selected row's action,
+A list. j/k move through the rows, Return runs the selected row's action,
 and clicking a row does the same.
 
 ```jsonc
-{ "type": "rows", "empty": "No agents running", "rows": [{
+{ "type": "rows", "empty": "No agents running",
+  "header": "Today",                   // optional small label above the rows
+  "rows": [{
   "title": "rex › loancrate",
   "subtitle": "Claude Code · Working…",
   "dot": "amber", "pulse": true,       // a status dot, pulsing if pulse is true
@@ -100,6 +106,39 @@ Buttons can have keys: `space`, `left`, `right`, or a single character.
   "position": 12.5, "duration": 199, "playing": true,  // seconds; the bar moves on its own while playing
   "action": "open -a Spotify",                           // click on the artwork or title
   "buttons": [{ "icon": "pause.fill", "action": "…", "key": "space", "large": true, "close": false }] }
+```
+
+### `gauges`
+
+Bars that fill from 0 to 1, two to a line.
+
+```jsonc
+{ "type": "gauges", "header": "Claude limits",
+  "gauges": [{
+    "label": "5-hour", "value": 0.72, "text": "72%",
+    "detail": "resets 6:50 PM",          // small text under the bar
+    "color": "amber",
+    "marker": 0.59                       // optional tick on the track, 0 to 1
+  }] }
+```
+
+### `meters`
+
+One line of small bars with text at the end. Clicking it opens the panel named in `page`.
+
+```jsonc
+{ "type": "meters", "page": "claude_usage", "text": "limit ~5:47 PM",
+  "gauges": [{ "label": "5h", "value": 0.76, "text": "76%", "color": "amber" }] }
+```
+
+### `chart`
+
+A bar chart. The bars scale to the largest. Pointing at a bar shows its `detail` in the caption.
+
+```jsonc
+{ "type": "chart", "header": "Claude Code · 14 days",
+  "bars": [{ "value": 28.4, "label": "T", "detail": "Tue Dec 1 · $28.40", "color": "calm" }],
+  "text": "Today $9.55 · 23.2M tokens" }  // the caption when no bar is pointed at
 ```
 
 ### `text`

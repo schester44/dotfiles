@@ -30,6 +30,19 @@
                         ]
                     },
                     {
+                        "description": "Option+C → Calendar (Dottt) notch panel (sketchybar/PANELS.md)",
+                        "manipulators": [
+                            {
+                                "from": {
+                                    "key_code": "c",
+                                    "modifiers": { "mandatory": ["option"] }
+                                },
+                                "to": [{ "shell_command": "\"$HOME/.cache/sketchybar/notch_panel\" toggle dottt" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
                         "description": "Caps Lock → Control when held, Escape when tapped alone",
                         "manipulators": [
                             {
