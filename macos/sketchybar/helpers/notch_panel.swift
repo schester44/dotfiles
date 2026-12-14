@@ -31,7 +31,7 @@ let requestName = Notification.Name("local.notchpanel.request")
 // Layout, in points
 let defaultWidth: CGFloat = 440
 let maxWidth: CGFloat = 640
-let maxHeight: CGFloat = 640
+let maxHeight: CGFloat = 800
 let ear: CGFloat = 10          // concave corners where the panel meets the screen top
 let openRadius: CGFloat = 24   // bottom corners, open
 let rowHeight: CGFloat = 50
@@ -44,16 +44,23 @@ struct PanelDoc: Decodable, Equatable {
     var subtitle: String?      // right of the notch
     var width: CGFloat?
     var action: String?        // clicking the top band (where a hover-opened panel covers its chip)
+    var pages: [String]?       // panels to page between (dots at the bottom, Tab), this one included
     var blocks: [Block] = []
 }
 
 struct Block: Decodable, Equatable {
-    var type: String           // rows | media | text
+    var type: String           // rows | media | gauges | meters | chart | text
+    var page: String?          // meters: clicking shows this panel
+    var header: String?        // a small label above the block (rows, gauges, chart)
     // rows
     var rows: [RowItem]?
     var empty: String?
-    // text
+    // text (chart: a caption under the bars)
     var text: String?
+    // gauges, meters (meters: one line of small bars, text at the end)
+    var gauges: [Gauge]?
+    // chart
+    var bars: [Bar]?
     // media
     var artwork: String?       // URL or file path
     var title: String?
@@ -78,6 +85,22 @@ struct RowItem: Decodable, Equatable {
     var time: String?          // ISO 8601; shown as "now", "3m", "2h"
     var action: String?        // shell command on click / return
     var close: Bool?           // hide the panel after the action (default true)
+}
+
+struct Gauge: Decodable, Equatable {
+    var label: String
+    var value: Double          // 0...1 (clamped)
+    var text: String?          // e.g. "72%", right of the label
+    var detail: String?        // small text under the bar
+    var color: String?
+    var marker: Double?        // 0...1: a tick on the track (e.g. time elapsed)
+}
+
+struct Bar: Decodable, Equatable {
+    var value: Double          // bars scale to the largest
+    var label: String?         // under the bar
+    var detail: String?        // shown in the caption while the pointer is on the bar
+    var color: String?
 }
 
 struct Badge: Decodable, Equatable {
@@ -482,6 +505,162 @@ struct MediaView: View {
     }
 }
 
+/// One line of small bars: a summary that opens a page with the detail.
+struct MetersView: View {
+    let block: Block
+    let tap: () -> Void
+    @State private var hover = false
+
+    var body: some View {
+        HStack(spacing: 14) {
+            ForEach(Array((block.gauges ?? []).enumerated()), id: \.offset) { _, g in
+                let c = namedColor(g.color ?? "white")
+                HStack(spacing: 6) {
+                    Text(g.label)
+                        .foregroundStyle(.white.opacity(0.5))
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.white.opacity(0.12))
+                        Capsule().fill(c).frame(width: max(g.value > 0 ? 4 : 0, 44 * min(1, max(0, g.value))))
+                    }
+                    .frame(width: 44, height: 5)
+                    Text(g.text ?? "")
+                        .foregroundStyle(c)
+                }
+            }
+            Spacer(minLength: 4)
+            if let t = block.text, !t.isEmpty {
+                Text(t)
+                    .foregroundStyle(.white.opacity(0.45))
+                    .lineLimit(1)
+            }
+            if block.page != nil {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.white.opacity(hover ? 0.6 : 0.3))
+            }
+        }
+        .font(.system(size: 11, weight: .medium).monospacedDigit())
+        .padding(.horizontal, 12)
+        .frame(height: 32)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.white.opacity(hover ? 0.09 : 0.05)))
+        .padding(.top, 6)
+        .contentShape(Rectangle())
+        .onHover { hover = $0 }
+        .onTapGesture(perform: tap)
+    }
+}
+
+struct GaugesView: View {
+    let gauges: [Gauge]
+
+    var body: some View {
+        // two to a line
+        let pairs = stride(from: 0, to: gauges.count, by: 2).map { Array(gauges[$0..<min($0 + 2, gauges.count)]) }
+        VStack(spacing: 10) {
+            ForEach(Array(pairs.enumerated()), id: \.offset) { _, pair in
+                HStack(alignment: .top, spacing: 18) {
+                    ForEach(Array(pair.enumerated()), id: \.offset) { _, g in GaugeView(gauge: g) }
+                    if pair.count == 1 { Spacer().frame(maxWidth: .infinity) }
+                }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 2)
+    }
+}
+
+struct GaugeView: View {
+    let gauge: Gauge
+
+    var body: some View {
+        let c = namedColor(gauge.color ?? "white")
+        let v = min(1, max(0, gauge.value))
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(gauge.label)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.88))
+                Spacer(minLength: 4)
+                if let t = gauge.text {
+                    Text(t)
+                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(c)
+                }
+            }
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.white.opacity(0.12))
+                    Capsule().fill(c).frame(width: max(v > 0 ? 6 : 0, g.size.width * v))
+                    if let m = gauge.marker {
+                        Rectangle()
+                            .fill(.white.opacity(0.7))
+                            .frame(width: 1.5, height: 10)
+                            .offset(x: g.size.width * min(1, max(0, m)) - 0.75)
+                    }
+                }
+                .frame(height: 10)
+            }
+            .frame(height: 10)
+            if let d = gauge.detail, !d.isEmpty {
+                Text(d)
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.white.opacity(0.45))
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct ChartView: View {
+    let block: Block
+    @State private var hovered: Int?
+
+    var body: some View {
+        let bars = block.bars ?? []
+        let top = max(bars.map(\.value).max() ?? 0, .leastNonzeroMagnitude)
+        VStack(spacing: 6) {
+            HStack(alignment: .bottom, spacing: 4) {
+                ForEach(Array(bars.enumerated()), id: \.offset) { i, b in
+                    VStack(spacing: 3) {
+                        GeometryReader { g in
+                            VStack(spacing: 0) {
+                                Spacer(minLength: 0)
+                                RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                                    .fill(namedColor(b.color ?? "calm").opacity(hovered == i ? 1 : 0.85))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                                            .fill(.white.opacity(hovered == i ? 0.25 : 0))
+                                    )
+                                    .frame(height: b.value > 0 ? max(2, g.size.height * b.value / top) : 0)
+                            }
+                        }
+                        .frame(height: 44)
+                        Text(b.label ?? "")
+                            .font(.system(size: 9, weight: .medium))
+                            .foregroundStyle(.white.opacity(hovered == i ? 0.8 : 0.35))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                    .onHover { inside in
+                        if inside { hovered = i } else if hovered == i { hovered = nil }
+                    }
+                }
+            }
+            let caption = hovered.flatMap { bars.indices.contains($0) ? bars[$0].detail : nil } ?? block.text
+            if let caption, !caption.isEmpty {
+                Text(caption)
+                    .font(.system(size: 11).monospacedDigit())
+                    .foregroundStyle(.white.opacity(hovered == nil ? 0.5 : 0.8))
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 2)
+    }
+}
+
 /// Images kept in memory by URL, so reopening a panel doesn't fetch its artwork again.
 final class ImageCache {
     static let shared = ImageCache()
@@ -622,6 +801,10 @@ struct PanelView: View {
         case "rows":
             let rows = block.rows ?? []
             let gutter = rows.contains { $0.unread != nil }
+            if let header = block.header {
+                // in line with the titles
+                headerView(header, leading: gutter ? 46 : 36, first: firstRow == 0)
+            }
             if rows.isEmpty {
                 message(block.empty ?? "Nothing here")
             }
@@ -635,9 +818,28 @@ struct PanelView: View {
             }
         case "media":
             MediaView(block: block, fetchedAt: model.fetchedAt) { model.run($0) }
+        case "gauges":
+            if let header = block.header { headerView(header, leading: 14, first: false) }
+            GaugesView(gauges: block.gauges ?? [])
+        case "meters":
+            MetersView(block: block) { if let p = block.page { Panel.shared.show(p) } }
+        case "chart":
+            if let header = block.header { headerView(header, leading: 14, first: false) }
+            ChartView(block: block)
         default:
             message(block.text ?? "")
         }
+    }
+
+    func headerView(_ text: String, leading: CGFloat, first: Bool) -> some View {
+        Text(text.uppercased())
+            .font(.system(size: 10, weight: .semibold))
+            .tracking(0.6)
+            .foregroundStyle(.white.opacity(0.4))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, leading)
+            .padding(.top, first ? 2 : 12)
+            .padding(.bottom, 4)
     }
 
     func message(_ text: String) -> some View {
@@ -666,6 +868,9 @@ final class Panel: NSObject, NSWindowDelegate {
     var hideWork: DispatchWorkItem?
     var clickMonitor: Any?
     var keyMonitor: Any?
+    var scrollMonitor: Any?
+    var swipeX: CGFloat = 0        // horizontal travel in the current two-finger gesture
+    var swiped = false             // this gesture has already turned a page
     var refreshTimer: Timer?
     var pointerTimer: Timer?
     var screen: NSScreen?
@@ -706,7 +911,8 @@ final class Panel: NSObject, NSWindowDelegate {
     }
 
     func toggle(_ name: String) {
-        if model.open && model.name == name { hide() } else { show(name) }
+        // a panel's shortcut closes it from any of its pages too
+        if model.open && (model.name == name || model.doc.pages?.contains(name) == true) { hide() } else { show(name) }
     }
 
     /// hover: opened by pointing at the chip. Leaves keyboard focus where it is,
@@ -767,12 +973,42 @@ final class Panel: NSObject, NSWindowDelegate {
                 self?.key(e) == true ? nil : e
             }
         }
+        if scrollMonitor == nil {
+            // scrolls reach the window under the pointer, key or not (a hover-opened panel)
+            scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] e in
+                self?.scroll(e) == true ? nil : e
+            }
+        }
+    }
+
+    /// Show the page `step` away from this one (wrapping). False if the panel has no pages.
+    @discardableResult func page(_ step: Int) -> Bool {
+        guard let pages = model.doc.pages, pages.count > 1 else { return false }
+        let i = pages.firstIndex(of: model.name ?? "") ?? 0
+        show(pages[((i + step) % pages.count + pages.count) % pages.count])
+        return true
+    }
+
+    /// Two-finger swipe left or right on the trackpad turns the page, once per gesture.
+    func scroll(_ e: NSEvent) -> Bool {
+        guard e.hasPreciseScrollingDeltas, e.momentumPhase.isEmpty else { return !e.momentumPhase.isEmpty && swiped }
+        if e.phase.contains(.began) { swipeX = 0; swiped = false }
+        swipeX += e.scrollingDeltaX
+        let horizontal = abs(swipeX) > 40 && abs(e.scrollingDeltaX) >= abs(e.scrollingDeltaY)
+        if !swiped && horizontal {
+            // which way the fingers moved: with natural scrolling the delta follows them
+            let fingers = e.isDirectionInvertedFromDevice ? swipeX : -swipeX
+            swiped = page(fingers < 0 ? 1 : -1)
+        }
+        if e.phase.contains(.ended) || e.phase.contains(.cancelled) { swipeX = 0 }
+        return swiped
     }
 
     func hide() {
         guard model.open else { return }
         if let m = clickMonitor { NSEvent.removeMonitor(m); clickMonitor = nil }
         if let m = keyMonitor { NSEvent.removeMonitor(m); keyMonitor = nil }
+        if let m = scrollMonitor { NSEvent.removeMonitor(m); scrollMonitor = nil }
         refreshTimer?.invalidate()
         refreshTimer = nil
         pointerTimer?.invalidate()
@@ -832,8 +1068,9 @@ final class Panel: NSObject, NSWindowDelegate {
         }
         switch e.keyCode {
         case 53: hide()                                                                     // esc
-        case 125: if n > 0 { model.selection = min((model.selection ?? -1) + 1, n - 1) }   // down
-        case 126: if n > 0 { model.selection = max((model.selection ?? n) - 1, 0) }        // up
+        case 48: return page(e.modifierFlags.contains(.shift) ? -1 : 1)                    // tab: next page
+        case 38: if n > 0 { model.selection = min((model.selection ?? -1) + 1, n - 1) }    // j: down
+        case 40: if n > 0 { model.selection = max((model.selection ?? n) - 1, 0) }         // k: up
         case 36, 76: if let i = model.selection, i < n { perform(rows[i]) }                // return
         default: return false
         }

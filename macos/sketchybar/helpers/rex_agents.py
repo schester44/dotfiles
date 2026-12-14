@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Watch Rex for agents (programs reporting OSC 7501 status, such as Claude Code
-and pi) across every session, and publish them for the rex_agents bar item.
+and pi) across every session, on this machine's server and on every host in
+`rex hosts` (via `rex -S HOST`), and publish them for the rex_agents bar item.
 
   rex_agents.py            run the watcher (one instance; later ones exit)
   rex_agents.py seen BLOCK clear BLOCK's unread flag in the running watcher
@@ -29,11 +30,17 @@ import threading
 import time
 import zlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import claude_usage  # noqa: E402
+
 CACHE = os.path.expanduser("~/.cache/sketchybar")
 STATE = os.path.join(CACHE, "rex_agents.json")
 # The notch panel's content (helpers/notch_panel.swift, PANELS.md)
 PANEL = os.path.join(CACHE, "panels", "rex_agents.json")
 PANEL_ROWS = 10
+# The Claude usage page, after the agents (claude_usage.py)
+USAGE_PANEL = os.path.join(CACHE, "panels", "claude_usage.json")
+PAGES = ["rex_agents", "claude_usage"]
 LOCK = os.path.join(CACHE, "rex_agents.lock")
 FIFO = os.path.join(CACHE, "rex_agents.fifo")
 EVENT = "rex_agents_change"
@@ -44,8 +51,13 @@ REX = os.environ.get("REX_BIN") or shutil.which("rex") or REX_APP_BIN
 SKETCHYBAR = shutil.which("sketchybar") or "/opt/homebrew/bin/sketchybar"
 # Seconds between sweeps for agents whose program died without clearing its status
 SWEEP = 30
+# Remote hosts: per-call connection limit, and seconds between reconnect attempts
+REMOTE_TIMEOUT = "8s"
+REMOTE_RETRY = 30
 # Coalesce bursts of changes into one write + trigger
 DEBOUNCE = 0.15
+# Seconds between checks for due Claude usage fetches (claude_usage.py sets their pace)
+USAGE_POLL = 30
 STATE_ORDER = {"blocked": 0, "error": 1, "working": 2, "done": 3, "idle": 4}
 
 # The bar icon: a 3x3 grid of dots, one per agent, in points (drawn at 2x)
@@ -115,10 +127,17 @@ def grid_icon(colors):
 
 
 
-def rex(*args, timeout=5):
+def rex_cmd(host, *args):
+    """A rex command line for HOST (a `rex hosts` label), or this machine's server if None."""
+    remote = ["-S", host, "--timeout", REMOTE_TIMEOUT] if host else []
+    return [REX, "--autostart=false", *remote, *args]
+
+
+def rex(*args, host=None, timeout=None):
+    timeout = timeout or (12 if host else 5)
     try:
         out = subprocess.run(
-            [REX, "--autostart=false", *args],
+            rex_cmd(host, *args),
             capture_output=True, text=True, timeout=timeout,
         )
         return json.loads(out.stdout) if out.returncode == 0 and out.stdout.strip() else None
@@ -126,12 +145,40 @@ def rex(*args, timeout=5):
         return None
 
 
-def stream(key, args):
-    """Run `rex events ARGS --json` and feed its lines to the queue, restarting it if it dies."""
+def remote_hosts():
+    """Labels of the hosts in `rex hosts`, one per endpoint set (two labels for the same
+    server would show its agents twice), preferring a name over a bare address."""
+    listed = rex("hosts", "--json") or {}
+    by_endpoint = {}
+    for h in listed.get("hosts", []):
+        h = h.get("host", {})
+        label, endpoints = h.get("label"), tuple(sorted(h.get("endpoints") or []))
+        if not label or not endpoints:
+            continue
+        prev = by_endpoint.get(endpoints)
+        if prev is None or (re.fullmatch(r"[\d.:]+", prev) and not re.fullmatch(r"[\d.:]+", label)):
+            by_endpoint[endpoints] = label
+    return set(by_endpoint.values())
+
+
+wanted_hosts = set()  # remote server streams run while their host is in here
+
+
+def stream(key, args, host=None):
+    """Run `rex events ARGS --json` and feed its lines to the queue, restarting it if it dies.
+    A server stream's key is ("server", host); a session stream's is its session id."""
+    server = isinstance(key, tuple)
     while True:
+        if host:
+            if server and host not in wanted_hosts:
+                return
+            # check the host off the main loop: an unreachable one takes the whole timeout
+            if server and rex("ls", "--json", host=host, timeout=15) is None:
+                time.sleep(REMOTE_RETRY)
+                continue
         try:
             proc = subprocess.Popen(
-                [REX, "--autostart=false", "events", "--json", *args],
+                rex_cmd(host, "events", "--json", *args),
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
             )
             events.put(("stream_up", key, None))
@@ -144,9 +191,9 @@ def stream(key, args):
         except OSError:
             pass
         events.put(("stream_down", key, None))
-        if key != "server":
+        if not server:
             return  # the server stream restarts session streams that still exist
-        time.sleep(3)
+        time.sleep(REMOTE_RETRY if host else 3)
 
 
 def fifo_reader():
@@ -161,6 +208,16 @@ def fifo_reader():
                     events.put(("seen", parts[1], None))
 
 
+def usage_poller(usage):
+    while True:
+        try:
+            if usage.poll():
+                events.put(("usage", None, None))
+        except Exception:
+            pass
+        time.sleep(USAGE_POLL)
+
+
 def pid_alive(pid):
     try:
         os.kill(pid, 0)
@@ -172,16 +229,38 @@ def pid_alive(pid):
 
 
 class Watcher:
-    def __init__(self):
-        self.sessions = {}  # sid -> {label, active_window, focus: {wid: bid}, windows: {wid: label}, streaming}
+    def __init__(self, usage):
+        self.usage = usage
+        # Session and block ids are UUIDs, unique across servers, so they key these
+        # directly; each session records its host (None for this machine's server).
+        self.sessions = {}  # sid -> {host, label, active_window, focus: {wid: bid}, windows: {wid: label}, blocks}
         self.agents = {}    # bid -> {sid, wid, record, unread}
-        self.app_client = None
+        self.app_clients = {}  # host -> the Rex app's client id on that server
+        self.hosts = set()     # remote hosts being watched
+        self.up = set()        # remote hosts whose server stream is connected
         self.dirty = True
+
+    # --- hosts
+
+    def sync_hosts(self):
+        hosts = remote_hosts()
+        wanted_hosts.clear()
+        wanted_hosts.update(hosts)
+        for host in hosts - self.hosts:
+            threading.Thread(target=stream, args=(("server", host), [], host), daemon=True).start()
+        for host in self.hosts - hosts:
+            self.drop_host(host)
+        self.hosts = hosts
+
+    def drop_host(self, host):
+        self.up.discard(host)
+        for sid in [s for s, sess in self.sessions.items() if sess["host"] == host]:
+            self.remove_session(sid)
 
     # --- sessions and views
 
-    def sync_sessions(self):
-        listed = rex("ls", "--json")
+    def sync_sessions(self, host=None):
+        listed = rex("ls", "--json", host=host)
         if listed is None:
             return
         seen = set()
@@ -189,25 +268,28 @@ class Watcher:
             sid = s["session_id"]
             seen.add(sid)
             if sid not in self.sessions:
-                self.add_session(sid, s.get("label", ""))
+                self.add_session(sid, s.get("label", ""), host)
             else:
                 self.sessions[sid]["label"] = s.get("label", "")
-        for sid in list(self.sessions):
+        for sid in [s for s, sess in self.sessions.items() if sess["host"] == host]:
             if sid not in seen:
                 self.remove_session(sid)
-        self.find_app_client()
+        self.find_app_client(host)
         self.dirty = True
 
-    def find_app_client(self):
-        clients = rex("client", "ls", "--json") or {}
+    def find_app_client(self, host=None):
+        # the Rex app connects to each server it shows sessions of, with an id per server
+        self.app_clients.pop(host, None)
+        clients = rex("client", "ls", "--json", host=host) or {}
         for c in clients.get("clients", []):
             if c.get("info", {}).get("kind") == "app" and c.get("connection_state") == "connected":
-                self.app_client = c["client_id"]
+                self.app_clients[host] = c["client_id"]
                 return
 
-    def add_session(self, sid, label):
-        self.sessions[sid] = {"label": label, "active_window": None, "focus": {}, "windows": {}, "blocks": {}}
-        threading.Thread(target=stream, args=(sid, ["-s", sid]), daemon=True).start()
+    def add_session(self, sid, label, host=None):
+        self.sessions[sid] = {"host": host, "label": label, "active_window": None,
+                              "focus": {}, "windows": {}, "blocks": {}}
+        threading.Thread(target=stream, args=(sid, ["-s", sid], host), daemon=True).start()
         self.refresh_view(sid, scan=True)
 
     def remove_session(self, sid):
@@ -220,7 +302,7 @@ class Watcher:
         sess = self.sessions.get(sid)
         if sess is None:
             return
-        view = rex("api", "call", "-s", sid, "session.view")
+        view = rex("api", "call", "-s", sid, "session.view", host=sess["host"])
         if view is None:
             return
         sess["label"] = view.get("label", sess["label"])
@@ -260,12 +342,14 @@ class Watcher:
         sess = self.sessions.get(sid)
         if sess is None or bid not in sess["blocks"]:
             return
-        res = rex("block", "call", "-s", sid, "-b", bid, "program_status")
+        res = rex("block", "call", "-s", sid, "-b", bid, "program_status", host=sess["host"])
         records = (res or {}).get("records") or []
         # the root record (no id) speaks for the program; else the first one
         record = next((r for r in records if not r.get("id")), records[0] if records else None)
         owner = (record or {}).get("owner") or {}
-        if record is None or (owner.get("pid") and not pid_alive(owner["pid"])):
+        # (a remote owner's pid is on its host, so only local ones can be checked)
+        dead = not sess["host"] and owner.get("pid") and not pid_alive(owner["pid"])
+        if record is None or dead:
             if self.agents.pop(bid, None) is not None:
                 self.dirty = True
             return
@@ -280,6 +364,8 @@ class Watcher:
 
     def sweep(self):
         for bid, a in list(self.agents.items()):
+            if self.sessions.get(a["sid"], {}).get("host"):
+                continue  # remote: the pid is on its host
             pid = (a["record"].get("owner") or {}).get("pid")
             if pid and not pid_alive(pid):
                 del self.agents[bid]
@@ -289,11 +375,12 @@ class Watcher:
 
     def on_event(self, key, ev):
         t = ev.get("type")
-        if key == "server":
+        if isinstance(key, tuple):  # ("server", host)
+            host = key[1]
             if t in ("session_created", "session_destroyed", "session_label_changed", "session_moved"):
-                self.sync_sessions()
+                self.sync_sessions(host)
             elif t in ("client_joined", "client_left", "client_changed"):
-                self.find_app_client()
+                self.find_app_client(host)
             return
         if t != "session_event":
             return
@@ -323,6 +410,7 @@ class Watcher:
             r = a["record"]
             rows.append({
                 "block_id": bid,
+                "host": sess.get("host") or "",
                 "session_id": a["sid"],
                 "session": sess.get("label", ""),
                 "window_id": a["wid"],
@@ -335,12 +423,12 @@ class Watcher:
                 "updated_at": r.get("updated_at", ""),
                 "unread": a["unread"],
             })
-        rows.sort(key=lambda r: (STATE_ORDER.get(r["state"], 9), not r["unread"], r["session"], r["window"]))
+        rows.sort(key=lambda r: (STATE_ORDER.get(r["state"], 9), not r["unread"], r["host"], r["session"], r["window"]))
         counts = {}
         for r in rows:
             counts[r["state"]] = counts.get(r["state"], 0) + 1
         # grid order is stable (by place, not state) so dots don't jump around
-        placed = sorted(rows, key=lambda r: (r["session"], r["window"], r["block_id"]))
+        placed = sorted(rows, key=lambda r: (r["host"], r["session"], r["window"], r["block_id"]))
         dots = []
         for r in placed:
             if r["state"] in ("blocked", "error", "working"):
@@ -354,6 +442,7 @@ class Watcher:
             "unread": sum(r["unread"] for r in rows),
         })
         write_json(PANEL, self.panel_doc(rows, counts))
+        write_json(USAGE_PANEL, self.usage.page_doc(PAGES))
         subprocess.run([SKETCHYBAR, "--trigger", EVENT], stderr=subprocess.DEVNULL)
         self.dirty = False
 
@@ -364,11 +453,14 @@ class Watcher:
         """Show the agent's session and tab in the Rex app, focus its pane, bring Rex
         forward and mark it read."""
         q = shlex.quote
+        host = r["host"] or None
+        rx = " ".join(q(a) for a in rex_cmd(host))
         cmds = []
-        if self.app_client:
-            cmds.append(f"{q(REX)} -C {q(self.app_client)} do session.select "
+        app = self.app_clients.get(host)
+        if app:
+            cmds.append(f"{rx} -C {q(app)} do session.select "
                         f"session_id={q(r['session_id'])} window_id={q(r['window_id'])}")
-        cmds.append(f"{q(REX)} focus -s {q(r['session_id'])} {q(r['block_id'])}")
+        cmds.append(f"{rx} focus -s {q(r['session_id'])} {q(r['block_id'])}")
         cmds.append("open -a Rex")
         cmds.append(f"/usr/bin/python3 -I {q(os.path.abspath(__file__))} seen {q(r['block_id'])}")
         return "; ".join(cmds)
@@ -377,9 +469,12 @@ class Watcher:
         def title(r):
             # Rex names unlabeled tabs "Window <id>"
             w = r["window"]
-            if not w or w == r["session"] or re.fullmatch(r"Window [0-9a-f]+", w):
-                return r["session"]
-            return f"{r['session']} › {w}"
+            parts = [r["session"]]
+            if r["host"] and r["host"] != r["session"]:
+                parts.insert(0, r["host"])
+            if w and w != r["session"] and not re.fullmatch(r"Window [0-9a-f]+", w):
+                parts.append(w)
+            return " › ".join(parts)
 
         def detail(r):
             if r["msg"]:
@@ -412,12 +507,14 @@ class Watcher:
             parts.append(f"{needs} need{'s' if needs == 1 else ''} you")
         if counts.get("working"):
             parts.append(f"{counts['working']} working")
+        usage, _ = self.usage.strip(PAGES[1])  # the strip shows the warnings itself
         summary = " · ".join(parts) or ("all quiet" if rows else "none")
         return {
             "title": "Agents",
             "subtitle": summary,
             "width": 440,
-            "blocks": [{"type": "rows", "empty": "No agents running", "rows": items}],
+            "pages": PAGES,
+            "blocks": [{"type": "rows", "empty": "No agents running", "rows": items}] + usage,
         }
 
 
@@ -437,10 +534,13 @@ def run():
     except BlockingIOError:
         return  # already running
     threading.Thread(target=fifo_reader, daemon=True).start()
-    threading.Thread(target=stream, args=("server", []), daemon=True).start()
+    threading.Thread(target=stream, args=(("server", None), []), daemon=True).start()
 
-    w = Watcher()
+    usage = claude_usage.Usage()
+    threading.Thread(target=usage_poller, args=(usage,), daemon=True).start()
+    w = Watcher(usage)
     w.sync_sessions()
+    w.sync_hosts()  # remote hosts come in as their streams connect
     w.publish()
     last_sweep = time.monotonic()
     while True:
@@ -452,17 +552,28 @@ def run():
             w.on_event(key, ev)
         elif kind == "seen":
             w.seen(key)
-        elif kind == "stream_up" and key == "server":
-            w.sync_sessions()  # (re)connected: catch up on what we missed
-        elif kind == "stream_down" and key == "server":
-            w.agents.clear()
-            w.sessions.clear()
+        elif kind == "usage":
             w.dirty = True
+        elif kind == "stream_up" and isinstance(key, tuple):
+            host = key[1]
+            if host:
+                w.up.add(host)
+            w.sync_sessions(host)  # (re)connected: catch up on what we missed
+        elif kind == "stream_down" and isinstance(key, tuple):
+            host = key[1]
+            if host:
+                w.drop_host(host)
+            else:
+                for sid in [s for s, sess in w.sessions.items() if not sess["host"]]:
+                    w.remove_session(sid)
         elif kind == "stream_down" and key in w.sessions:
             w.remove_session(key)
         if time.monotonic() - last_sweep > SWEEP:
             w.sweep()
-            w.sync_sessions()  # picks up sessions whose stream dropped
+            w.sync_hosts()
+            # picks up sessions whose stream dropped
+            for host in [None, *w.up]:
+                w.sync_sessions(host)
             last_sweep = time.monotonic()
         if w.dirty and events.empty():
             w.publish()
