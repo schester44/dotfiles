@@ -146,7 +146,7 @@ app_rules = [
 "Alt + Enter" = { exec = [
   "/bin/sh",
   "-c",
-  "rift-cli execute window toggle-fullscreen-within-gaps",
+  "rift-cli execute window toggle-fullscreen-within-gaps; sketchybar --trigger rift_layout_changed",
 ] }
 
 "Alt + H" = { move_focus = "left" }
