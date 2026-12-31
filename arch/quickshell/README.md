@@ -7,6 +7,7 @@ Saving a file reloads it.
 
 - `Bar.qml`: the bar. `PanelHost.qml`: the card the panels share.
 - `*Panel.qml`: one per panel. `Audio.qml`, `Bt.qml`, `Net.qml`, `Night.qml`, `Llm.qml`, `Notifs.qml`: the data behind them.
+- `AppIcons.qml`: the app glyphs in the workspaces. Names come from `macos/sketchybar/config/icons.lua`; `aliases` maps window classes that don't match.
 - `Theme.qml`: colors, sizes and fonts.
 
 ```bash

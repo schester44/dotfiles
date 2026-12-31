@@ -19,7 +19,7 @@ PanelWindow {
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
-    // Workspaces
+    // Workspaces, each with a glyph per open window
     Rectangle {
         x: 10
         anchors.verticalCenter: parent.verticalCenter
@@ -41,20 +41,46 @@ PanelWindow {
                 Rectangle {
                     id: space
                     required property var modelData
-                    width: Math.max(modelData.active ? 34 : 26, num.implicitWidth + 16)
+                    readonly property var apps: modelData.toplevels.values.map(t => AppIcons.glyph(t.wayland?.appId || t.lastIpcObject.class))
+                    readonly property color ink: modelData.urgent ? Theme.danger : modelData.active ? Theme.fg : Theme.alpha(Theme.fg, 0.7)
+                    width: spaceRow.implicitWidth + 20
                     height: 22
                     radius: 10
                     color: modelData.active ? Theme.pillActive : spaceArea.containsMouse ? Theme.pill : "transparent"
                     Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutQuint } }
                     Behavior on color { ColorAnimation { duration: 160 } }
 
-                    Label {
-                        id: num
+                    Row {
+                        id: spaceRow
                         anchors.centerIn: parent
-                        text: space.modelData.name
-                        color: space.modelData.urgent ? Theme.danger : space.modelData.active ? Theme.fg : Theme.alpha(Theme.fg, 0.7)
-                        font.family: Theme.mono
-                        font.weight: Font.Bold
+                        spacing: 7
+
+                        Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: space.modelData.name
+                            color: space.ink
+                            font.family: Theme.mono
+                            font.weight: Font.Bold
+                        }
+                        Label {
+                            visible: space.apps.length === 0
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "—"
+                            color: space.ink
+                            font.family: Theme.mono
+                        }
+                        Repeater {
+                            model: space.apps
+                            Label {
+                                required property string modelData
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: modelData
+                                color: space.ink
+                                font.family: AppIcons.font
+                                font.pixelSize: 14
+                                font.weight: Font.Normal
+                            }
+                        }
                     }
 
                     MouseArea {
