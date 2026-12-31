@@ -119,33 +119,20 @@ Rectangle {
             anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: shift; top: parent.top; topMargin: parent.height * 0.56 }
             spacing: 0
 
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 88 * root.u; height: width; radius: width / 2
-                color: "#26ffffff"
-                border { width: 1; color: "#40ffffff" }
-                Text {
-                    anchors.centerIn: parent
-                    text: root.displayName.charAt(0)
-                    color: "#ffffff"
-                    font { family: root.fontFamily; pixelSize: 36 * root.u; weight: Font.Medium }
-                }
-            }
-            Item { width: 1; height: 16 * root.u }
+            // Only to switch between accounts; with one, its name stays private
             Text {
+                visible: users.count > 1
                 anchors.horizontalCenter: parent.horizontalCenter
+                bottomPadding: 20 * root.u
                 text: root.displayName
                 color: "#ffffff"
                 font { family: root.fontFamily; pixelSize: 21 * root.u; weight: Font.DemiBold; letterSpacing: -0.2 * root.u }
                 MouseArea {
                     anchors.fill: parent
-                    enabled: users.count > 1
-                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: { root.userIndex = (root.userIndex + 1) % users.count; password.text = ""; password.forceActiveFocus() }
                 }
             }
-            Item { width: 1; height: 20 * root.u }
-
             Item {
                 width: 300 * root.u; height: 46 * root.u
 
