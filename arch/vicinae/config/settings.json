@@ -19,5 +19,9 @@
 		"opacity": 1,
 		"material": "none",
 		"rounding": 18
+	},
+	// Replaced by scripts/lock.sh and scripts/log-out.sh
+	"providers": {
+		"power": { "entrypoints": { "lock": { "enabled": false }, "logout": { "enabled": false } } }
 	}
 }

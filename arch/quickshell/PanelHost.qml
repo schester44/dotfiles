@@ -51,6 +51,7 @@ PanelWindow {
     Connections {
         target: Ui
         function onPanelChanged() { host.sync(); }
+        function onTrayItemChanged() { host.sync(); }
     }
 
     // Click away to close, or straight onto another pill to switch
@@ -78,7 +79,7 @@ PanelWindow {
             return null;
         }
 
-        width: 340
+        width: ({ tray: 250, notifications: 400 })[host.shown] ?? 340
         height: current ? current.implicitHeight : 100
         x: Math.round(Math.max(10, Math.min(host.width - width - 10, host.pillX - width / 2)))
         y: Theme.barHeight + 2
@@ -94,6 +95,7 @@ PanelWindow {
         Behavior on opacity { NumberAnimation { duration: host.open ? 160 : 120; easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: host.open ? 320 : 160; easing.type: Easing.OutQuint } }
         Behavior on x { enabled: card.glide; NumberAnimation { duration: 340; easing.type: Easing.OutQuint } }
+        Behavior on width { enabled: card.glide; NumberAnimation { duration: 340; easing.type: Easing.OutQuint } }
         Behavior on height { enabled: card.glide; NumberAnimation { duration: 340; easing.type: Easing.OutQuint } }
 
         focus: true
@@ -142,6 +144,9 @@ PanelWindow {
                         sound: "SoundPanel.qml",
                         bluetooth: "BluetoothPanel.qml",
                         network: "NetworkPanel.qml",
+                        night: "NightPanel.qml",
+                        notifications: "NotificationsPanel.qml",
+                        tray: "TrayPanel.qml",
                         calendar: "CalendarPanel.qml"
                     })[name]
                     // When switching, old content goes at once and new content fades in,

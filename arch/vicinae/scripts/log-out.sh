@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # @vicinae.schemaVersion 1
-# @vicinae.title Exit Hyprland
+# @vicinae.title Log Out
+# @vicinae.icon 🚪
 # @vicinae.mode silent
-# @vicinae.keywords ["log out", "logout", "quit"]
+# @vicinae.keywords ["logout", "exit", "quit", "end session", "hyprland"]
 if command -v hyprshutdown >/dev/null 2>&1; then
   hyprshutdown
 elif uwsm check is-active; then

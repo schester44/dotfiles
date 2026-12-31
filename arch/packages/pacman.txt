@@ -4,6 +4,10 @@ sddm
 qt6-svg
 inter-font
 hyprpaper
+hyprlock
+hyprsunset
+nautilus
+efibootmgr
 quickshell
 qt6-multimedia-ffmpeg
 bluez
@@ -57,3 +61,9 @@ brightnessctl
 hyprshot
 spotify-launcher
 ufw
+tesseract
+tesseract-data-eng
+hyprpicker
+slurp
+grim
+libnotify

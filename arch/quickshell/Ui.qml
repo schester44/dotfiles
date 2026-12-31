@@ -6,9 +6,10 @@ import Quickshell
 Singleton {
     id: root
 
-    readonly property var panels: ["sound", "bluetooth", "network", "calendar"]
+    readonly property var panels: ["sound", "bluetooth", "network", "night", "notifications", "tray", "calendar"]
     property string panel: ""
     property string screen: ""
+    property var trayItem: null   // whose menu the tray panel shows
     // "<screen>/<panel>" -> pill item, so the panel can line up under it
     property var pills: ({})
 
@@ -42,6 +43,16 @@ Singleton {
             screen = onScreen;
             panel = name;
         }
+    }
+
+    function toggleTray(item, onScreen, icon) {
+        const same = panel === "tray" && trayItem === item;
+        register(onScreen, "tray", icon);
+        trayItem = item;
+        if (same)
+            panel = "";
+        else if (panel !== "tray")
+            toggle("tray", onScreen);
     }
 
     function close() {

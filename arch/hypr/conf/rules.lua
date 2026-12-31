@@ -45,3 +45,23 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+-- Where apps open. Picture-in-picture floats on every workspace instead.
+hl.window_rule({
+    name      = "wezterm-workspace",
+    match     = { class = "org.wezfurlong.wezterm" },
+    workspace = "1",
+})
+
+hl.window_rule({
+    name      = "firefox-workspace",
+    match     = { class = "firefox", title = "negative:Picture-in-Picture" },
+    workspace = "2",
+})
+
+hl.window_rule({
+    name  = "firefox-pip",
+    match = { class = "firefox", title = "Picture-in-Picture" },
+    float = true,
+    pin   = true,
+})

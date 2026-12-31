@@ -35,11 +35,15 @@ local function cmd(keys, pick)
     end, { repeating = true, auto_consuming = true })
 end
 
+-- Cmd + Shift keys used by the desktop itself, so not sent to apps
+local RESERVED_SHIFT = { O = true } -- copy text from screen, see screenshot.lua
+
 local function forward(key)
     cmd(key, function(app)
         if app == "wezterm" then return nil end
         return app == "kitty" and "CTRL SHIFT" or "CTRL", key
     end)
+    if RESERVED_SHIFT[key] then return end
     cmd("SHIFT + " .. key, function(app)
         if app == "wezterm" then return nil end
         return "CTRL SHIFT", key

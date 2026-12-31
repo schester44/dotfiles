@@ -53,12 +53,23 @@ Caps = Ctrl when held / Escape when tapped. Keep the keyboard in Windows mode.
 | `Option + Shift + 1-0` | Move window to workspace |
 | `Option + Tab` | Next workspace |
 | `Option + Return` | Fullscreen |
-| `Option + Shift + F` | Toggle floating |
-| `Option + Shift + O` | Toggle split (dwindle) |
+| `Option + F` | Toggle floating |
+| `Option + O` or `/` | Flip split direction |
+| `Option + Ctrl + =` | Even out splits |
+| `Option + Ctrl + O` | Choose the workspace's layout |
+| `Option + Ctrl + H/J/K/L` | Join window into a stack with its neighbour |
+| `Option + ,` | Stack or unstack windows |
+| `Option + Ctrl + 0` | Take window out of its stack |
+| `Cmd + Option + P/N` | Previous / next window in stack |
 | `Option + S` | Scratchpad |
 | `Hyper + T/B/O/P/M` | Terminal / browser / Obsidian / Bitwarden / Spotify |
 | `Hyper + Space` | Clipboard history |
 | `Hyper + E` | Emoji picker |
+| `Hyper + F` | Files |
+| `Hyper + N` | Notifications |
+| `Hyper + K` | Search all keybindings |
+| `Hyper + Shift + P` | Color picker |
+| `Cmd + Shift + O` | Copy text from the screen (OCR) |
 | `Hyper + Shift + A/U/W/T` | Audio / Bluetooth / network panel, btop |
 
 ## Top bar
@@ -68,4 +79,7 @@ A Quickshell config in `arch/quickshell/` ([README](quickshell/README.md)). Clic
 - **Sound**: scroll to change the volume, middle-click to mute
 - **Bluetooth**: connect, disconnect and pair devices
 - **Network**: Ethernet status and Wi-Fi
+- **Night light**: warmth; middle-click to switch. Schedule in `hypr/hyprsunset.conf`
+- **Notifications**: history and Do Not Disturb (middle-click)
 - **Clock**: calendar
+- **Tray icons**: left-click opens the app, right-click its menu

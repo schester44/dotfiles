@@ -7,6 +7,7 @@ Item {
     property real value: 0
     property bool muted: false
     property string icon: ""
+    property string caption: Math.round(value * 100) + "%"
     property bool large: true
     signal moved(real v)
     signal iconClicked
@@ -36,7 +37,7 @@ Item {
         Label {
             visible: root.large
             anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-            text: Math.round(root.value * 100) + "%"
+            text: root.caption
             color: fill.width > track.width - 50 && !root.muted ? Theme.ink : Theme.text2
         }
     }

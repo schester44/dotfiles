@@ -8,11 +8,11 @@ hl.config({
         gaps_in  = 5,
         gaps_out = { top = 10, right = 20, bottom = 20, left = 20 },
 
-        border_size = 5,
+        border_size = 1,
 
         col = {
-            active_border   = { colors = { "rgba(967EFBee)", "rgba(4bdd9cee)" }, angle = 45 },
-            inactive_border = "rgba(222222aa)",
+            active_border   = "rgba(ffffff59)",
+            inactive_border = "rgba(ffffff14)",
         },
 
         resize_on_border = false,
@@ -26,13 +26,19 @@ hl.config({
         rounding_power = 2,
 
         active_opacity   = 1.0,
-        inactive_opacity = 0.9,
+        inactive_opacity = 1.0,
+
+        -- Dimming, not the border, shows which window is active
+        dim_inactive = true,
+        dim_strength = 0.25,
 
         shadow = {
             enabled      = true,
-            range        = 4,
-            render_power = 3,
-            color        = "rgba(1a1a1aee)",
+            range          = 30,
+            render_power   = 3,
+            offset         = { 0, 8 },
+            color          = "rgba(00000080)",
+            color_inactive = "rgba(00000033)",
         },
 
         blur = {
@@ -40,6 +46,19 @@ hl.config({
             size     = 4,
             passes   = 1,
             vibrancy = 0.1696,
+        },
+    },
+
+    -- Stacked windows: a thin line per window above the stack
+    group = {
+        col = { border_active = "rgba(ffffff59)", border_inactive = "rgba(ffffff14)" },
+        groupbar = {
+            render_titles    = false,
+            gradients        = false,
+            height           = 6,
+            indicator_height = 4,
+            rounding         = 2,
+            col = { active = "rgba(ffffffcc)", inactive = "rgba(ffffff33)" },
         },
     },
 
@@ -67,9 +86,9 @@ hl.curve("quick",          { type = "bezier", points = { { 0.15, 0 },    { 0.1, 
 hl.animation({ leaf = "global",        enabled = true,  speed = 10,   bezier = "default" })
 hl.animation({ leaf = "border",        enabled = true,  speed = 5.39, bezier = "easeOutQuint" })
 hl.animation({ leaf = "windows",       enabled = true,  speed = 4.79, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windowsIn",     enabled = true,  speed = 4.1,  bezier = "easeOutQuint", style = "popin 87%" })
+hl.animation({ leaf = "windowsIn",     enabled = true,  speed = 2,    bezier = "easeOutQuint", style = "popin 87%" })
 hl.animation({ leaf = "windowsOut",    enabled = true,  speed = 1.49, bezier = "linear",       style = "popin 87%" })
-hl.animation({ leaf = "fadeIn",        enabled = true,  speed = 1.73, bezier = "almostLinear" })
+hl.animation({ leaf = "fadeIn",        enabled = true,  speed = 1.2,  bezier = "almostLinear" })
 hl.animation({ leaf = "fadeOut",       enabled = true,  speed = 1.46, bezier = "almostLinear" })
 hl.animation({ leaf = "fade",          enabled = true,  speed = 3.03, bezier = "quick" })
 hl.animation({ leaf = "layers",        enabled = true,  speed = 3.81, bezier = "easeOutQuint" })

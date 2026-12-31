@@ -1,5 +1,6 @@
 // Desktop bar and panels. See README.md.
-//   qs ipc call panel toggle sound|bluetooth|network|calendar
+//   qs ipc call panel toggle sound|bluetooth|network|night|notifications|calendar
+//   qs ipc call toggle night|dnd
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -14,6 +15,14 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         PanelHost {}
+    }
+
+    NotifPopups {}
+
+    IpcHandler {
+        target: "toggle"
+        function night(): void { Night.setOn(!Night.on); }
+        function dnd(): void { Notifs.dnd = !Notifs.dnd; }
     }
 
     IpcHandler {

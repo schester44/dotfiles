@@ -1,6 +1,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Services.SystemTray
+import Quickshell.Widgets
 import Quickshell.Wayland
 
 PanelWindow {
@@ -77,6 +79,55 @@ PanelWindow {
         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
         spacing: 6
 
+        // Tray icons: left click opens the app, right click its menu
+        Rectangle {
+            visible: tray.count > 0
+            width: trayRow.implicitWidth + 6
+            height: Theme.pillHeight
+            radius: Theme.pillRadius
+            color: Theme.pill
+
+            Row {
+                id: trayRow
+                x: 3
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+
+                Repeater {
+                    id: tray
+                    model: SystemTray.items
+
+                    Rectangle {
+                        id: trayIcon
+                        required property var modelData
+                        width: 30
+                        height: 22
+                        radius: 10
+                        color: Ui.panel === "tray" && Ui.trayItem === modelData ? Theme.pillActive : trayArea.containsMouse ? Theme.pill : "transparent"
+                        Behavior on color { ColorAnimation { duration: 140 } }
+
+                        IconImage { anchors.centerIn: parent; implicitSize: 16; source: trayIcon.modelData.icon }
+                        MouseArea {
+                            id: trayArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                            onClicked: e => {
+                                const item = trayIcon.modelData;
+                                if (e.button === Qt.MiddleButton)
+                                    item.secondaryActivate();
+                                else if (item.hasMenu && (e.button === Qt.RightButton || item.onlyMenu))
+                                    Ui.toggleTray(item, bar.screenName, trayIcon);
+                                else if (e.button === Qt.LeftButton)
+                                    item.activate();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // System controls share one pill
         Rectangle {
             width: system.implicitWidth + 6
@@ -111,6 +162,28 @@ PanelWindow {
                     screenName: bar.screenName
                     grouped: true
                     Icon { name: Net.icon; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
+                }
+                Pill {
+                    panel: "night"
+                    screenName: bar.screenName
+                    grouped: true
+                    visible: Night.available
+                    onMiddleClicked: Night.setOn(!Night.on)
+                    Icon { name: "moon"; size: 15; color: Theme.fg; opacity: Night.on ? 1 : 0.5; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
+                }
+                Pill {
+                    panel: "notifications"
+                    screenName: bar.screenName
+                    grouped: true
+                    onMiddleClicked: Notifs.dnd = !Notifs.dnd
+                    Icon {
+                        name: Notifs.dnd ? "bell-off" : "bell"
+                        size: 15
+                        color: Theme.fg
+                        stroke: 2.4
+                        anchors.verticalCenter: parent.verticalCenter
+                        Rectangle { visible: Notifs.unread > 0; x: 10; y: -1; width: 7; height: 7; radius: 4; color: Theme.accent }
+                    }
                 }
             }
         }
