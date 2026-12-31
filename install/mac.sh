@@ -53,6 +53,22 @@ gum spin --spinner dot --title "Installing Node via nvm..." -- bash -c '
 '
 
 # -----------------------------------------------------------
+# pi
+# -----------------------------------------------------------
+# Not wrapped in gum spin: the installer asks questions
+if ! command -v pi &>/dev/null && [[ ! -x "$HOME/.local/bin/pi" ]]; then
+  gum style --bold "🤖 Installing pi"
+  mkdir -p "$HOME/.local/bin"
+  # needs nvm's node; with ~/.local/bin on PATH, the installer links pi there
+  bash -c '
+    export NVM_DIR="$HOME/.nvm"
+    source "$(brew --prefix nvm)/nvm.sh"
+    export PATH="$HOME/.local/bin:$PATH"
+    curl -fsSL https://pi.dev/install.sh | sh
+  '
+fi
+
+# -----------------------------------------------------------
 # Fonts
 # -----------------------------------------------------------
 gum spin --spinner dot --title "Installing fonts..." -- bash -c '
