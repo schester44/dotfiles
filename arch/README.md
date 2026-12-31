@@ -14,11 +14,11 @@ hypr/       Hyprland (Lua config) and hyprpaper
 uwsm/       session environment
 quickshell/ top bar and its panels
 vicinae/    launcher
-systemd/    user service for quickshell (copied, not linked)
+systemd/    user services for quickshell and crimson (copied, not linked)
 keyd/       macOS-style modifier keys (copied to /etc/keyd)
 sddm/       login screen theme (copied to /usr/share/sddm)
 packages/   pacman and AUR package lists
-setup/      session, keyd, postgres, ufw
+setup/      session, keyd, postgres, ufw, sunshine, crimson
 ```
 
 ## Packages
@@ -70,6 +70,7 @@ Caps = Ctrl when held / Escape when tapped. Keep the keyboard in Windows mode.
 | `Hyper + K` | Search all keybindings |
 | `Hyper + Shift + P` | Color picker |
 | `Cmd + Shift + O` | Copy text from the screen (OCR) |
+| `Hyper + 1-9` | Open a top bar item, counted from the left |
 | `Hyper + Shift + A/U/W/T` | Audio / Bluetooth / network panel, btop |
 
 ## Top bar
@@ -80,6 +81,7 @@ A Quickshell config in `arch/quickshell/` ([README](quickshell/README.md)). Clic
 - **Bluetooth**: connect, disconnect and pair devices
 - **Network**: Ethernet status and Wi-Fi
 - **Night light**: warmth; middle-click to switch. Schedule in `hypr/hyprsunset.conf`
+- **Local model**: status, pause and resume, free the GPU; middle-click to pause. Server in `systemd/user/crimson.service`, set up by `setup/crimson.sh`
 - **Notifications**: history and Do Not Disturb (middle-click)
 - **Clock**: calendar
 - **Tray icons**: left-click opens the app, right-click its menu

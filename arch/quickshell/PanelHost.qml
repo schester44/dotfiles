@@ -145,6 +145,7 @@ PanelWindow {
                         bluetooth: "BluetoothPanel.qml",
                         network: "NetworkPanel.qml",
                         night: "NightPanel.qml",
+                        llm: "LlmPanel.qml",
                         notifications: "NotificationsPanel.qml",
                         tray: "TrayPanel.qml",
                         calendar: "CalendarPanel.qml"

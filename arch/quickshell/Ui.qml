@@ -6,7 +6,7 @@ import Quickshell
 Singleton {
     id: root
 
-    readonly property var panels: ["sound", "bluetooth", "network", "night", "notifications", "tray", "calendar"]
+    readonly property var panels: ["sound", "bluetooth", "network", "night", "llm", "notifications", "tray", "calendar"]
     property string panel: ""
     property string screen: ""
     property var trayItem: null   // whose menu the tray panel shows
@@ -32,6 +32,12 @@ Singleton {
     function pillCenter(screen, name) {
         const p = pills[screen + "/" + name];
         return p ? p.mapToItem(null, p.width / 2, 0).x : 0;
+    }
+
+    // The nth bar item from the left, counting from 1 and skipping tray icons
+    function nth(screen, n) {
+        const x = name => pills[screen + "/" + name].mapToItem(null, 0, 0).x;
+        return panels.filter(name => name !== "tray" && pills[screen + "/" + name]?.visible).sort((a, b) => x(a) - x(b))[n - 1] ?? "";
     }
 
     function toggle(name, onScreen) {

@@ -142,26 +142,20 @@ PanelWindow {
                 spacing: 2
 
                 Pill {
-                    panel: "sound"
+                    panel: "llm"
                     screenName: bar.screenName
                     grouped: true
-                    onMiddleClicked: Audio.toggleMute(Audio.sink)
-                    onScrolled: s => Audio.step(s)
-                    Icon { name: Audio.icon; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
-                    BarText { text: Math.round(Audio.volume * 100) + "%"; opacity: Audio.muted ? 0.5 : 1; anchors.verticalCenter: parent.verticalCenter }
-                }
-                Pill {
-                    panel: "bluetooth"
-                    screenName: bar.screenName
-                    grouped: true
-                    Icon { name: Bt.enabled ? "bluetooth" : "bluetooth-off"; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
-                    BarText { visible: Bt.connected.length > 0; text: Bt.connected.length; anchors.verticalCenter: parent.verticalCenter }
-                }
-                Pill {
-                    panel: "network"
-                    screenName: bar.screenName
-                    grouped: true
-                    Icon { name: Net.icon; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
+                    visible: Llm.installed
+                    onMiddleClicked: Llm.toggle()
+                    Icon {
+                        name: "bot"
+                        size: 15
+                        color: Theme.fg
+                        opacity: Llm.state === "offline" || Llm.paused ? 0.5 : 1
+                        stroke: 2.4
+                        anchors.verticalCenter: parent.verticalCenter
+                        Rectangle { visible: Llm.pending > 0; x: 10; y: -1; width: 7; height: 7; radius: 4; color: Theme.accent }
+                    }
                 }
                 Pill {
                     panel: "night"
@@ -172,18 +166,26 @@ PanelWindow {
                     Icon { name: "moon"; size: 15; color: Theme.fg; opacity: Night.on ? 1 : 0.5; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
                 }
                 Pill {
-                    panel: "notifications"
+                    panel: "network"
                     screenName: bar.screenName
                     grouped: true
-                    onMiddleClicked: Notifs.dnd = !Notifs.dnd
-                    Icon {
-                        name: Notifs.dnd ? "bell-off" : "bell"
-                        size: 15
-                        color: Theme.fg
-                        stroke: 2.4
-                        anchors.verticalCenter: parent.verticalCenter
-                        Rectangle { visible: Notifs.unread > 0; x: 10; y: -1; width: 7; height: 7; radius: 4; color: Theme.accent }
-                    }
+                    Icon { name: Net.icon; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
+                }
+                Pill {
+                    panel: "bluetooth"
+                    screenName: bar.screenName
+                    grouped: true
+                    Icon { name: Bt.enabled ? "bluetooth" : "bluetooth-off"; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
+                    BarText { visible: Bt.connected.length > 0; text: Bt.connected.length; anchors.verticalCenter: parent.verticalCenter }
+                }
+                Pill {
+                    panel: "sound"
+                    screenName: bar.screenName
+                    grouped: true
+                    onMiddleClicked: Audio.toggleMute(Audio.sink)
+                    onScrolled: s => Audio.step(s)
+                    Icon { name: Audio.icon; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
+                    BarText { text: Math.round(Audio.volume * 100) + "%"; opacity: Audio.muted ? 0.5 : 1; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }
@@ -193,6 +195,20 @@ PanelWindow {
             screenName: bar.screenName
             BarText { text: Qt.formatDateTime(clock.date, "ddd MMM d"); anchors.verticalCenter: parent.verticalCenter }
             BarText { text: Qt.formatDateTime(clock.date, "HH:mm"); anchors.verticalCenter: parent.verticalCenter }
+        }
+
+        Pill {
+            panel: "notifications"
+            screenName: bar.screenName
+            onMiddleClicked: Notifs.dnd = !Notifs.dnd
+            Icon {
+                name: Notifs.dnd ? "bell-off" : "bell"
+                size: 15
+                color: Theme.fg
+                stroke: 2.4
+                anchors.verticalCenter: parent.verticalCenter
+                Rectangle { visible: Notifs.unread > 0; x: 10; y: -1; width: 7; height: 7; radius: 4; color: Theme.accent }
+            }
         }
     }
 }

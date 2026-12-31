@@ -25,6 +25,10 @@ panel("SHIFT + A", "sound",     "Audio control")
 panel("SHIFT + U", "bluetooth", "Bluetooth control")
 panel("SHIFT + W", "network",   "Network control")
 panel("N",         "notifications", "Notifications")
+-- By position in the top bar, from the left
+for i = 1, 9 do
+    hl.bind(HYPER .. i, hl.dsp.exec_cmd("qs ipc call panel nth " .. i), { description = "Top bar item " .. i })
+end
 tui("SHIFT + T", "btop-float", "btop",              "Activity")
 
 -- Commands from arch/vicinae/scripts, also in the launcher
