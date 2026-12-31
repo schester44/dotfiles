@@ -1,0 +1,15 @@
+[Unit]
+Description=Local LLM server (llama-swap)
+# A crash can mean a GPU fault, so don't keep retrying
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+ExecStartPre=/usr/bin/install -d -m 700 %h/.local/state/crimson/conversations
+ExecStart=%h/.local/opt/llama-swap/current/llama-swap -config %h/.dotfiles/arch/llama-swap/config.yaml -watch-config -listen 0.0.0.0:8080
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+
+[Install]
+WantedBy=default.target

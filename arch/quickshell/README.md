@@ -1,7 +1,7 @@
 # Bar and panels
 
 A Quickshell config: the top bar, plus sound, Bluetooth, network, night light,
-local model, notification and calendar panels. It also shows notifications and tray icons.
+local models, notification and calendar panels. It also shows notifications and tray icons.
 The bar copies sketchybar's `float` style; colors come from `colors/theme.json`.
 Saving a file reloads it.
 

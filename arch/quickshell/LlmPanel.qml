@@ -1,27 +1,35 @@
 import QtQuick
 
 PanelBody {
-    id: root
-    title: "Local Model"
-
-    readonly property bool up: Llm.state !== "offline"
-
-    function tokens(n) {
-        return n >= 1000 ? Math.round(n / 1000) + "K" : String(n);
-    }
+    title: "Local Models"
 
     trailing: Toggle {
         y: 2
-        checked: root.up && !Llm.paused
+        checked: !Llm.dimmed
         onToggled: Llm.toggle()
     }
 
-    ListRow {
-        interactive: false
-        icon: "bot"
-        active: Llm.state === "working" || Llm.state === "ready"
-        title: "Qwen4 35B"
-        subtitle: Llm.status
+    Label {
+        visible: Llm.dimmed
+        width: parent.width
+        height: 48
+        horizontalAlignment: Text.AlignHCenter
+        color: Theme.text2
+        text: Llm.online ? "Paused, requests are refused" : "Not running"
+    }
+
+    // Click one to load it
+    Repeater {
+        model: Llm.dimmed ? [] : Llm.models
+        ListRow {
+            required property var modelData
+            icon: "bot"
+            title: modelData.name || modelData.id
+            subtitle: Llm.status(modelData)
+            active: modelData.state === "ready"
+            interactive: modelData.state === "stopped"
+            onClicked: Llm.load(modelData.id)
+        }
     }
 
     component Stat: Item {
@@ -33,56 +41,31 @@ PanelBody {
         Label { anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } text: parent.value }
     }
 
-    Stat {
-        visible: root.up
-        name: "Requests"
-        value: Llm.pending === 0 ? "None" : Llm.slot ? Llm.slot.active + " active, " + Llm.slot.queued + " waiting" : String(Llm.pending)
-    }
-    Stat {
-        visible: root.up && Llm.pending > 0 && Llm.slot !== null
-        name: "Context"
-        value: Llm.slot ? root.tokens(Llm.slot.n_prompt_tokens + Llm.slot.next_token[0].n_decoded) + " of " + root.tokens(Llm.slot.n_ctx) : ""
-    }
+    Item { width: 1; height: 4 }
+    Stat { visible: !Llm.dimmed; name: "Requests"; value: Llm.pending || "None" }
     Stat {
         visible: Llm.vramTotal > 0
         name: "GPU memory"
         value: (Llm.vramUsed / 1024).toFixed(1) + " of " + (Llm.vramTotal / 1024).toFixed(0) + " GB"
     }
-
     Item { width: 1; height: 8 }
 
     TextButton {
         width: parent.width
         height: 36
         radius: 12
-        primary: !root.up || Llm.paused
-        text: !root.up ? "Start" : Llm.paused ? "Resume" : "Pause"
+        primary: Llm.dimmed
+        text: !Llm.online ? "Start" : Llm.paused ? "Resume" : "Pause"
         onClicked: Llm.toggle()
     }
-
-    Item { visible: more.visible; width: 1; height: 4 }
-
-    Row {
-        id: more
-        visible: root.up && (Llm.health?.loaded || Llm.pending > 0)
+    Item { visible: free.visible; width: 1; height: 4 }
+    TextButton {
+        id: free
+        visible: !Llm.dimmed && (Llm.current !== null || Llm.pending > 0)
         width: parent.width
-        spacing: 6
-
-        TextButton {
-            visible: Llm.state === "ready"
-            width: parent.width
-            height: 36
-            radius: 12
-            text: "Free GPU memory"
-            onClicked: Llm.unload()
-        }
-        TextButton {
-            visible: Llm.pending > 0
-            width: parent.width
-            height: 36
-            radius: 12
-            text: "Stop now"
-            onClicked: Llm.restart()
-        }
+        height: 36
+        radius: 12
+        text: Llm.pending > 0 ? "Stop now" : "Free GPU memory"
+        onClicked: Llm.unload()
     }
 }

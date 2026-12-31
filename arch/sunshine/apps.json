@@ -15,7 +15,7 @@
     },
     {
       "name": "Mirror Monitor",
-      "image-path": "/home/user/.dotfiles/arch/sunshine/mirror.png"
+      "image-path": "$(HOME)/.dotfiles/arch/sunshine/mirror.png"
     }
   ]
 }

@@ -1,0 +1,44 @@
+# Local models behind one address, one loaded at a time. Run by
+# llama-swap.service, installed by arch/setup/llm.sh. Saving this file reloads it.
+healthCheckTimeout: 120
+unloadTimeout: 30
+
+# Unload after 30 idle minutes
+globalTTL: 1800
+
+# Keep no copies of prompts, and let no website call the server
+captureBuffer: 0
+helpagent:
+  disable: true
+security:
+  cors:
+    allowedOrigins: ["http://127.0.0.1:8080", "http://localhost:8080", "http://archbox:8080", "http://192.168.1.83:8080"]
+
+models:
+  # Fast: coding, big projects, quick questions.
+  # --kv-hot keeps part of the context in RAM, to leave VRAM for the desktop.
+  # --disk-cache saves long chats (unencrypted, only you can read them), so
+  # switching back doesn't read them again.
+  qwen4:
+    name: Qwen4 35B
+    proxy: http://127.0.0.1:8090
+    cmd: >
+      ${env.HOME}/.local/opt/crimson/current/crimson-server
+      --host 127.0.0.1 --port 8090 --alias qwen4 --preload
+      --ctx 262144 --kv q8 --kv-hot 61440
+      --disk-cache ${env.HOME}/.local/state/crimson/conversations --disk-cache-gib 20
+
+  # Smarter, slower to read: hard problems, planning, review.
+  glimmer:
+    name: Muse Glimmer 30B
+    proxy: http://127.0.0.1:8091
+    env:
+      - GEM_HOME=${env.HOME}/.local/opt/citri
+      - GEM_PATH=${env.HOME}/.local/opt/citri
+    cmd: >
+      ruby -r ${env.HOME}/.dotfiles/arch/llama-swap/citri-behind-proxy.rb
+      ${env.HOME}/.local/opt/citri/bin/citri --engine MuseGlimmer15/RX7900XTX
+      --listen 127.0.0.1:8091 --model-id glimmer --reasoning low --gpu-sessions 2
+      --model ${env.HOME}/.local/share/muse-glimmer/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+      --draft ${env.HOME}/.local/share/muse-glimmer/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+      --mmproj ${env.HOME}/.local/share/muse-glimmer/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf

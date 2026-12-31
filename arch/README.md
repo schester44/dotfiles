@@ -14,11 +14,12 @@ hypr/       Hyprland (Lua config) and hyprpaper
 uwsm/       session environment
 quickshell/ top bar and its panels
 vicinae/    launcher
-systemd/    user services for quickshell and crimson (copied, not linked)
+llama-swap/ local LLM models
+systemd/    user services for quickshell and llama-swap (copied, not linked)
 keyd/       macOS-style modifier keys (copied to /etc/keyd)
 sddm/       login screen theme (copied to /usr/share/sddm)
 packages/   pacman and AUR package lists
-setup/      session, keyd, postgres, ufw, sunshine, crimson
+setup/      session, keyd, postgres, ufw, sunshine, llm
 ```
 
 ## Packages
@@ -81,7 +82,7 @@ A Quickshell config in `arch/quickshell/` ([README](quickshell/README.md)). Clic
 - **Bluetooth**: connect, disconnect and pair devices
 - **Network**: Ethernet status and Wi-Fi
 - **Night light**: warmth; middle-click to switch. Schedule in `hypr/hyprsunset.conf`
-- **Local model**: status, pause and resume, free the GPU; middle-click to pause. Server in `systemd/user/crimson.service`, set up by `setup/crimson.sh`
+- **Local models**: click one to load it, pause and resume, free the GPU; middle-click to pause. Models are in `llama-swap/config.yaml`, set up by `setup/llm.sh`
 - **Notifications**: history and Do Not Disturb (middle-click)
 - **Clock**: calendar
 - **Tray icons**: left-click opens the app, right-click its menu

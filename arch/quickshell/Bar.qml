@@ -177,7 +177,7 @@ PanelWindow {
                         name: "bot"
                         size: 15
                         color: Theme.fg
-                        opacity: Llm.state === "offline" || Llm.paused ? 0.5 : 1
+                        opacity: Llm.dimmed ? 0.5 : 1
                         stroke: 2.4
                         anchors.verticalCenter: parent.verticalCenter
                         Rectangle { visible: Llm.pending > 0; x: 10; y: -1; width: 7; height: 7; radius: 4; color: Theme.accent }
