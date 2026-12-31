@@ -17,9 +17,16 @@ Singleton {
         pills[screen + "/" + name] = item;
     }
 
+    // The pill item, or null if it was never registered or has been destroyed
+    // (tray icons come and go, so a registered one can go stale)
+    function pill(screen, name) {
+        const p = pills[screen + "/" + name];
+        return p && typeof p.mapToItem === "function" ? p : null;
+    }
+
     function pillAt(screen, x, y) {
         for (const name of panels) {
-            const p = pills[screen + "/" + name];
+            const p = pill(screen, name);
             if (!p)
                 continue;
             const o = p.mapToItem(null, 0, 0);
@@ -30,14 +37,14 @@ Singleton {
     }
 
     function pillCenter(screen, name) {
-        const p = pills[screen + "/" + name];
+        const p = pill(screen, name);
         return p ? p.mapToItem(null, p.width / 2, 0).x : 0;
     }
 
     // The nth bar item from the left, counting from 1 and skipping tray icons
     function nth(screen, n) {
-        const x = name => pills[screen + "/" + name].mapToItem(null, 0, 0).x;
-        return panels.filter(name => name !== "tray" && pills[screen + "/" + name]?.visible).sort((a, b) => x(a) - x(b))[n - 1] ?? "";
+        const x = name => pill(screen, name).mapToItem(null, 0, 0).x;
+        return panels.filter(name => name !== "tray" && pill(screen, name)?.visible).sort((a, b) => x(a) - x(b))[n - 1] ?? "";
     }
 
     function toggle(name, onScreen) {
