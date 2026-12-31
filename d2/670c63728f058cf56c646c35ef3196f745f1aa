@@ -1,0 +1,19 @@
+home/.config/nvim/lua/lazy-plugins/mini.lua
+  s_50fdc2c1d80bbc::t_9129a36e7df1eb 21-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d2670c63728f058cf56c646c35ef3196f745f1aa",
+  "prompts": {},
+  "sessions": {
+    "s_50fdc2c1d80bbc": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a0af66-8f85-77df-a4d1-fc9aa194f0e4",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Steve Chester <15207595+schester44@users.noreply.github.com>"
+    }
+  }
+}

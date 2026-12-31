@@ -1,0 +1,19 @@
+home/.config/nvim/lua/custom/grapelean.nvim/lua/grapelean/palette.lua
+  s_c24ba8bd5bc117::t_869d0a684ee3a3 107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a6066050a1d466d18d95da5362efc386e574f6ef",
+  "prompts": {},
+  "sessions": {
+    "s_c24ba8bd5bc117": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a1097e-ccd6-7621-b095-7b98aab47293",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Steve Chester <15207595+schester44@users.noreply.github.com>"
+    }
+  }
+}

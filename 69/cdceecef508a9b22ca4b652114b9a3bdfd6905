@@ -1,0 +1,14 @@
+home/.pi/agent/settings.json
+  h_61d85dade50603 2-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "69cdceecef508a9b22ca4b652114b9a3bdfd6905",
+  "prompts": {},
+  "humans": {
+    "h_61d85dade50603": {
+      "author": "Steve Chester <15207595+schester44@users.noreply.github.com>"
+    }
+  }
+}

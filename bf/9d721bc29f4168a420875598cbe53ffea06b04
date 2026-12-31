@@ -1,0 +1,19 @@
+platform/macos/scratchpad/toggle.sh
+  s_1714c8dbc58c38::t_b7fffc24be3d30 7-9,38-41,46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bf9d721bc29f4168a420875598cbe53ffea06b04",
+  "prompts": {},
+  "sessions": {
+    "s_1714c8dbc58c38": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a11926-c133-77c9-8a47-66624f8ad0da",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Steve Chester <15207595+schester44@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+platform/macos/aerospace/aerospace.toml
+  h_61d85dade50603 20,33,37,41,45,49,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "2a3ab6ab7590114c4269cb20ad6d14ba1ce802c3",
+  "prompts": {},
+  "humans": {
+    "h_61d85dade50603": {
+      "author": "Steve Chester <15207595+schester44@users.noreply.github.com>"
+    }
+  }
+}

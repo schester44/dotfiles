@@ -1,0 +1,29 @@
+platform/macos/rift/config.toml
+  s_92ecbb0515fc90::t_4217d43a2469fc 60
+  s_92ecbb0515fc90::t_3acb26773d7bb7 136-141
+  s_e4fee37791eab7::t_44ceec467e1ac4 142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "57c4e37f534599e88014658f244aef0b6cac506e",
+  "prompts": {},
+  "sessions": {
+    "s_92ecbb0515fc90": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a1388d-f862-7140-9153-bf5eabc18652",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Steve Chester <15207595+schester44@users.noreply.github.com>"
+    },
+    "s_e4fee37791eab7": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a1382f-7efe-7625-9584-62bf2d4aac3b",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Steve Chester <15207595+schester44@users.noreply.github.com>"
+    }
+  }
+}

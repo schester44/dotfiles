@@ -1,0 +1,14 @@
+home/.zshrc
+  h_61d85dade50603 36,41-79,117-119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "87f3b611609c355e81ed3b7164f625161b7ba690",
+  "prompts": {},
+  "humans": {
+    "h_61d85dade50603": {
+      "author": "Steve Chester <15207595+schester44@users.noreply.github.com>"
+    }
+  }
+}
