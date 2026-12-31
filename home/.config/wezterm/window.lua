@@ -5,7 +5,8 @@ local theme = require("theme").theme
 M.apply = function(config)
 	local wezterm = require("wezterm")
 
-	config.window_decorations = "RESIZE"
+	-- On Wayland, RESIZE makes WezTerm draw its own title bar above the Hyprland border
+	config.window_decorations = wezterm.target_triple:find("darwin") and "RESIZE" or "NONE"
 	config.window_background_opacity = 0.8
 	config.macos_window_background_blur = 10
 
