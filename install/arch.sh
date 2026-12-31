@@ -35,6 +35,11 @@ if ! command -v pi >/dev/null && [[ ! -x "$HOME/.local/bin/pi" ]]; then
   curl -fsSL https://pi.dev/install.sh | PATH="$HOME/.local/bin:$PATH" sh
 fi
 
+say "Claude Code"
+if ! command -v claude >/dev/null && [[ ! -x "$HOME/.local/bin/claude" ]]; then
+  curl -fsSL https://claude.ai/install.sh | bash
+fi
+
 say "GitHub credentials"
 # In ~/.gitconfig.local, because ~/.gitconfig is shared with the other machines
 for host in github.com gist.github.com; do
