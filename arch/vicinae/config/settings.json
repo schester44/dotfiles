@@ -1,0 +1,23 @@
+{
+	"$schema": "https://vicinae.com/schemas/config.json",
+	"telemetry": { "system_info": false },
+	"tray": { "enabled": false },
+	"pop_to_root_on_close": true,
+	"favorites": [
+		"applications:firefox",
+		"applications:org.wezfurlong.wezterm",
+		"applications:obsidian",
+		"applications:bitwarden",
+		"applications:spotify-launcher"
+	],
+	"font": { "normal": { "family": "Inter Variable" } },
+	"theme": {
+		"light": { "name": "dotfiles" },
+		"dark": { "name": "dotfiles" }
+	},
+	"launcher_window": {
+		"opacity": 1,
+		"material": "none",
+		"rounding": 18
+	}
+}

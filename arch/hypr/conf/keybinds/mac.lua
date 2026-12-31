@@ -9,9 +9,9 @@ local wezterm = {
 }
 
 local function focused_app()
-    -- Walker sits on top of the active window and takes the keyboard
-    for _, layer in ipairs(hl.get_layers({ namespace = "walker" })) do
-        if layer.mapped then return "walker" end
+    -- Vicinae sits on top of the active window and takes the keyboard
+    for _, layer in ipairs(hl.get_layers({ namespace = "vicinae-zone" })) do
+        if layer.mapped then return "vicinae" end
     end
     local window = hl.get_active_window()
     local class = window and window.class or ""

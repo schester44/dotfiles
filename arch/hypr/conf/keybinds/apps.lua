@@ -25,4 +25,5 @@ panel("SHIFT + U", "bluetooth", "Bluetooth control")
 panel("SHIFT + W", "network",   "Network control")
 tui("SHIFT + T", "btop-float", "btop",              "Activity")
 
-hl.bind(HYPER .. "SPACE", hl.dsp.exec_cmd("walker -m clipboard"), { description = "Clipboard history" })
+hl.bind(HYPER .. "E", hl.dsp.exec_cmd("vicinae 'vicinae://launch/core/search-emojis?toggle=true'"), { description = "Emoji picker" })
+hl.bind(HYPER .. "SPACE", hl.dsp.exec_cmd("vicinae 'vicinae://launch/clipboard/history?toggle=true'"), { description = "Clipboard history" })

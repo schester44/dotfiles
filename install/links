@@ -30,8 +30,9 @@ arch     home/.config/wezterm            .config/wezterm
 arch     arch/hypr                       .config/hypr
 arch     arch/uwsm                       .config/uwsm
 arch     arch/quickshell                 .config/quickshell
-arch     arch/walker                     .config/walker
-arch     arch/elephant                   .config/elephant
+arch     arch/vicinae/config             .config/vicinae
+arch     arch/vicinae/themes             .local/share/vicinae/themes
+arch     arch/vicinae/scripts            .local/share/vicinae/scripts
 
 mac      home/.wezterm.lua               .wezterm.lua
 mac      home/.config/wezterm            .config/wezterm

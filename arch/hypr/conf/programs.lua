@@ -2,6 +2,6 @@
 return {
     terminal    = "wezterm",
     fileManager = "thunar",
-    menu        = "walker",
+    menu        = "vicinae toggle",
     browser     = "firefox",
 }

@@ -13,14 +13,12 @@ git clone https://github.com/schester44/dotfiles.git ~/.dotfiles
 hypr/       Hyprland (Lua config) and hyprpaper
 uwsm/       session environment
 quickshell/ top bar and its panels
-walker/     launcher
-elephant/   launcher menus
-systemd/    user services for walker, elephant and quickshell (copied, not linked)
+vicinae/    launcher
+systemd/    user service for quickshell (copied, not linked)
 keyd/       macOS-style modifier keys (copied to /etc/keyd)
 sddm/       login screen theme (copied to /usr/share/sddm)
 packages/   pacman and AUR package lists
 setup/      session, keyd, postgres, ufw
-docs/       how the quick menu works
 ```
 
 ## Packages
@@ -47,8 +45,7 @@ Caps = Ctrl when held / Escape when tapped. Keep the keyboard in Windows mode.
 | `Cmd + letter` | Sent to the app as Ctrl + letter (WezTerm gets the real Cmd) |
 | `Cmd + Q` | Close window |
 | `Cmd + Space` | App launcher |
-| `Cmd + Shift + Space` | Quick menu |
-| `Cmd + Ctrl + Space` | Emoji picker |
+| `Cmd + Shift + Space` | My commands |
 | `Cmd + Tab` | Next window |
 | `Option + H/J/K/L` | Move focus |
 | `Option + Shift + H/J/K/L` | Move window |
@@ -61,6 +58,7 @@ Caps = Ctrl when held / Escape when tapped. Keep the keyboard in Windows mode.
 | `Option + S` | Scratchpad |
 | `Hyper + T/B/O/P/M` | Terminal / browser / Obsidian / Bitwarden / Spotify |
 | `Hyper + Space` | Clipboard history |
+| `Hyper + E` | Emoji picker |
 | `Hyper + Shift + A/U/W/T` | Audio / Bluetooth / network panel, btop |
 
 ## Top bar

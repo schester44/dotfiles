@@ -5,6 +5,7 @@ qt6-svg
 inter-font
 hyprpaper
 quickshell
+qt6-multimedia-ffmpeg
 bluez
 bluez-utils
 bluetui

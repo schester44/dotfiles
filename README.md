@@ -22,7 +22,7 @@ The script installs the Homebrew packages in `macos/Brewfile`, links the configs
 
 ## Arch (desktop)
 
-Hyprland, Quickshell, Walker, WezTerm, and keyd for Mac-style modifier keys. Details and key bindings are in [arch/README.md](arch/README.md).
+Hyprland, Quickshell, Vicinae, WezTerm, and keyd for Mac-style modifier keys. Details and key bindings are in [arch/README.md](arch/README.md).
 
 ```bash
 git clone https://github.com/schester44/dotfiles.git ~/.dotfiles
@@ -69,7 +69,7 @@ Local, uncommitted files: `~/.env` (secrets), `~/.zshrc.local`, `~/.gitconfig.lo
 
 ```
 home/      linked into ~ (see install/links)
-arch/      hyprland, quickshell, walker, keyd, sddm, package lists
+arch/      hyprland, quickshell, vicinae, keyd, sddm, package lists
 macos/     rift, sketchybar, karabiner, raycast, scratchpad, Brewfile, defaults, fonts, wallpaper
 install/   mac.sh, arch.sh, ubuntu.sh, link.sh and its list, pi settings
 colors/    color palettes

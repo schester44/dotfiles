@@ -1,4 +1,4 @@
--- Background apps (quickshell, hyprpaper, walker, elephant, cliphist, polkit agent)
+-- Background apps (quickshell, hyprpaper, vicinae, cliphist, polkit agent)
 -- are systemd user services, enabled in arch/setup/session.sh.
 -- Environment variables live in ~/.config/uwsm/env (per-machine: env.local),
 -- Hyprland-only ones in ~/.config/uwsm/env-hyprland.

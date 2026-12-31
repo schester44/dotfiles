@@ -1,8 +1,0 @@
-name = "quickmenu_toggle"
-name_pretty = "Toggle"
-icon = "preferences-system"
-
-[[entries]]
-text = "Top bar"
-icon = "cs-panels"
-actions = { "toggle" = "systemctl --user is-active -q quickshell && systemctl --user stop quickshell || systemctl --user start quickshell" }

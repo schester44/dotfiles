@@ -1,0 +1,36 @@
+# Matches the Quickshell panels (arch/quickshell/Theme.qml).
+# Colors are from colors/grapelean.json.
+
+[meta]
+version = 1
+name = "Dotfiles"
+description = "Neutral near-black, to match the top bar"
+variant = "dark"
+inherits = "vicinae-dark"
+
+[colors.core]
+background = "#181818"
+foreground = "#F3F3F3"
+secondary_background = "#212121"
+border = "#2F2F2F"
+accent = "#FFFFFF"
+
+[colors.accents]
+blue = "#8fbfdc"
+green = "#4bdd9c"
+magenta = "#FF68B8"
+orange = "#e0a030"
+purple = "#967EFB"
+red = "#FF6B6B"
+yellow = "#e0c050"
+cyan = "#80FCFF"
+
+[colors.list.item.selection]
+background = "#2C2C2C"
+secondary_background = "#363636"
+
+[colors.list.item.hover]
+background = "#222222"
+
+[colors.grid.item]
+background = "#232323"
