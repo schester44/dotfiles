@@ -21,6 +21,11 @@ if [[ -e "$CONF_DST" && ! -L "$CONF_DST" ]]; then
   echo "  -> Moved existing config to $CONF_DST.bak"
 fi
 ln -sfn "$CONF_SRC" "$CONF_DST"
+APPS_DST="$HOME/.config/sunshine/apps.json"
+if [[ -e "$APPS_DST" && ! -L "$APPS_DST" ]]; then
+  mv "$APPS_DST" "$APPS_DST.bak"
+fi
+ln -sfn "$DOTFILES/arch/sunshine/apps.json" "$APPS_DST"
 
 echo "==> Avahi, so Moonlight finds archbox on its own"
 sudo systemctl enable --now avahi-daemon
@@ -40,7 +45,9 @@ sudo ufw reload >/dev/null
 
 echo "==> Starting Sunshine with the graphical session"
 systemctl --user daemon-reload
-systemctl --user enable --now sunshine
+# The package names the unit app-dev.lizardbyte.app.Sunshine.service; "sunshine.service"
+# is only an Alias=, which exists once the real unit is enabled.
+systemctl --user enable --now app-dev.lizardbyte.app.Sunshine.service
 
 sleep 7
 if ss -tln | grep -q ':47990 '; then

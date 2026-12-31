@@ -1,0 +1,21 @@
+{
+  "env": {
+    "PATH": "$(PATH):$(HOME)/.local/bin"
+  },
+  "apps": [
+    {
+      "name": "Desktop",
+      "image-path": "desktop.png",
+      "prep-cmd": [
+        {
+          "do": "$(HOME)/.dotfiles/arch/sunshine/display.sh start",
+          "undo": "$(HOME)/.dotfiles/arch/sunshine/display.sh stop"
+        }
+      ]
+    },
+    {
+      "name": "Mirror Monitor",
+      "image-path": "/home/user/.dotfiles/arch/sunshine/mirror.png"
+    }
+  ]
+}

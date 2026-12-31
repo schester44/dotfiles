@@ -68,4 +68,5 @@ say "PostgreSQL"
 
 say "done"
 echo "Optional: arch/setup/ufw.sh sets up the firewall."
+echo "Optional: arch/setup/sunshine.sh sets up Sunshine for streaming to Moonlight."
 echo "Optional: arch/setup/crimson.sh sets up the local LLM server (RX 7900 XTX)."

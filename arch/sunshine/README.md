@@ -23,10 +23,26 @@ Then:
 3. Click it, and enter the 4-digit PIN in the web UI under **PIN**.
 4. Choose **Desktop**.
 
+## Apps
+
+`apps.json` (linked into `~/.config/sunshine/`) has two entries:
+
+- **Desktop**: `display.sh start` creates a virtual monitor at the Mac's
+  resolution and turns the real monitor off, so every workspace moves to it
+  and the Mac gets a full screen with no black bars. Ending the session runs
+  `display.sh stop`, which turns the real monitor back on. Streams taller than
+  1600 px get 1.6x scaling (Retina); set `MOONLIGHT_SCALE` to override.
+- **Mirror Monitor**: streams the real 3440x1440 monitor as-is (black bars).
+
+Sunshine only runs the stop command when the session is *quit*, not when
+Moonlight disconnects. If the monitor at the desk is black, press
+`Super+Ctrl+Alt+M` (left Alt is Super) or run `arch/sunshine/display.sh stop`.
+
 ## Moonlight settings on the Mac
 
-- **Resolution**: archbox's monitor is 3440x1440, so a Mac screen shows it
-  with black bars. Pick 3440x1440 (Custom) to keep it sharp.
+- **Resolution**: Native, so the virtual monitor matches the Mac's screen.
+- **Quit app on host PC after ending stream**: on, so the real monitor comes
+  back on when you end the stream.
 - **Video codec**: HEVC (or AV1 on an M3 or newer).
 - **Capture system keyboard shortcuts**: In fullscreen. Otherwise macOS keeps
   Cmd+Tab, Cmd+Q, Cmd+Space for itself.
