@@ -166,7 +166,10 @@ part_pi() {
   need node
   say "pi"
   load_node
-  npm install -g --silent @earendil-works/pi-coding-agent
+  if ! command -v pi >/dev/null && [[ ! -x "$BIN/pi" ]]; then
+    # with ~/.local/bin on PATH, the installer links pi there
+    curl -fsSL https://pi.dev/install.sh | PATH="$BIN:$PATH" sh
+  fi
   link_group pi
   "$DOTFILES/install/pi-settings.sh"
 }

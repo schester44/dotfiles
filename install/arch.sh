@@ -28,6 +28,13 @@ say "links"
 "$DOTFILES/install/link.sh"
 "$DOTFILES/install/pi-settings.sh"
 
+say "pi"
+if ! command -v pi >/dev/null && [[ ! -x "$HOME/.local/bin/pi" ]]; then
+  # with ~/.local/bin on PATH, the installer links pi there
+  mkdir -p "$HOME/.local/bin"
+  curl -fsSL https://pi.dev/install.sh | PATH="$HOME/.local/bin:$PATH" sh
+fi
+
 say "GitHub credentials"
 # In ~/.gitconfig.local, because ~/.gitconfig is shared with the other machines
 for host in github.com gist.github.com; do
