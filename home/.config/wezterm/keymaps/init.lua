@@ -15,7 +15,7 @@ function M.apply(config)
 
 	-- Run a command through a login, interactive shell. The GUI's own PATH is
 	-- the bare system one: ~/.zprofile adds Homebrew (nvim) and ~/.zshrc adds
-	-- ~/.local/bin (claude).
+	-- ~/.local/bin (pi).
 	local function interactive(command)
 		return { args = { shell, "-lic", command } }
 	end
@@ -89,8 +89,8 @@ function M.apply(config)
 		{ key = "m", mods = "LEADER", action = act.PaneSelect({ mode = "SwapWithActiveKeepFocus" }) },
 
 		-- agent, editor and diff, in the focused pane's directory
-		{ key = "i", mods = "CMD", action = act.SplitPane({ direction = "Right", command = interactive("claude") }) },
-		{ key = "i", mods = "CMD|SHIFT", action = act.SpawnCommandInNewTab(interactive("claude")) },
+		{ key = "i", mods = "CMD", action = act.SplitPane({ direction = "Right", command = interactive("pi") }) },
+		{ key = "i", mods = "CMD|SHIFT", action = act.SpawnCommandInNewTab(interactive("pi")) },
 		{
 			key = "e",
 			mods = "CMD",
