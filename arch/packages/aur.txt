@@ -2,3 +2,4 @@ vicinae-bin
 omasnap
 postman-bin
 neovim-remote
+sunshine
