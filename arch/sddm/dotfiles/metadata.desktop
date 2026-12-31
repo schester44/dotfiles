@@ -1,0 +1,8 @@
+[SddmGreeterTheme]
+Name=dotfiles
+Description=Minimal frosted login screen
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

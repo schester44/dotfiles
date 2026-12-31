@@ -1,0 +1,2 @@
+# Hyprland-only environment, loaded by UWSM after env (and env.local)
+export HYPRCURSOR_SIZE="$XCURSOR_SIZE"

@@ -1,0 +1,10 @@
+# Session environment, loaded by UWSM for Hyprland and all user services
+export PATH="$HOME/.dotfiles/arch/bin:$HOME/.dotfiles/bin:$HOME/.local/bin:$PATH"
+export EDITOR=nvim VISUAL=nvim
+
+export XCURSOR_SIZE=36
+# XWayland apps render at native res, so they handle DPI themselves
+export GDK_SCALE=2 QT_SCALE_FACTOR=1.5
+
+# Per-machine overrides (not tracked in git)
+if [ -f "$HOME/.config/uwsm/env.local" ]; then . "$HOME/.config/uwsm/env.local"; fi

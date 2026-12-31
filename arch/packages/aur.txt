@@ -1,0 +1,12 @@
+walker
+elephant-bin
+elephant-desktopapplications-bin
+elephant-clipboard-bin
+elephant-calc-bin
+elephant-menus-bin
+elephant-providerlist-bin
+elephant-symbols-bin
+elephant-windows-bin
+omasnap
+postman-bin
+neovim-remote

@@ -1,6 +1,6 @@
 # dotfiles
 
-My config for macOS (daily driver) and the Ubuntu boxes I develop on over SSH.
+My config for macOS (daily driver), an Arch desktop, and the Ubuntu boxes I develop on over SSH.
 
 ![Neovim](images/nvim-screenshot.png)
 
@@ -20,6 +20,15 @@ git clone git@github.com:schester44/dotfiles.git ~/.dotfiles
 
 The script installs the Homebrew packages in `macos/Brewfile`, links the configs, installs Node through nvm, installs fonts, applies macOS defaults (Dock, Finder, key repeat), and starts SketchyBar and rift. It prints the remaining manual steps when it finishes. Rex isn't installed by the script; get it from the Rex website.
 
+## Arch (desktop)
+
+Hyprland, ironbar, Walker, WezTerm, and keyd for Mac-style modifier keys. Details and key bindings are in [arch/README.md](arch/README.md).
+
+```bash
+git clone https://github.com/schester44/dotfiles.git ~/.dotfiles
+~/.dotfiles/install/arch.sh
+```
+
 ## Ubuntu (remote boxes)
 
 For an existing Ubuntu machine you develop on over SSH. Pick the parts you want; each one installs what it needs, and running it again is safe.
@@ -34,7 +43,7 @@ Parts: `base` (ripgrep, fd, fzf, bat, eza, zoxide), `zsh` (plugins, starship, `.
 
 ## Links
 
-`install/links` lists every link from `~` into this repo, and which machines get it. Both install scripts link through `install/link.sh`.
+`install/links` lists every link from `~` into this repo, and which machines get it. The install scripts link through `install/link.sh`.
 
 ```bash
 install/link.sh            # link everything for this OS
@@ -60,8 +69,9 @@ Local, uncommitted files: `~/.env` (secrets), `~/.zshrc.local`, `~/.gitconfig.lo
 
 ```
 home/      linked into ~ (see install/links)
+arch/      hyprland, ironbar, walker, keyd, sddm, package lists, sc
 macos/     rift, sketchybar, karabiner, raycast, scratchpad, Brewfile, defaults, fonts, wallpaper
-install/   mac.sh, ubuntu.sh, link.sh and its list, pi settings, global npm packages
+install/   mac.sh, arch.sh, ubuntu.sh, link.sh and its list, pi settings, global npm packages
 colors/    color palettes
 bin/       scripts on PATH (tunnel, kport)
 ```

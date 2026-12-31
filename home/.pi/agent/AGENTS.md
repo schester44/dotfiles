@@ -2,9 +2,10 @@
 
 ## Operating System
 
-Detect the OS at runtime using `uname -s` before making OS-specific decisions.
+Detect the OS at runtime using `uname -s` (and `/etc/os-release` on Linux) before making OS-specific decisions.
 
 - **macOS (Darwin)**: Use `brew` as the package manager. Prefer Homebrew formulae and macOS conventions.
+- **Linux (Arch)**: Use `pacman`, or `yay` for AUR packages. The desktop is Hyprland (`~/.dotfiles/arch`).
 - **Linux (Ubuntu)**: Use `apt` as the package manager. Remote boxes like prelude run Ubuntu.
 
 ## User

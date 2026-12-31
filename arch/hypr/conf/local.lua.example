@@ -1,0 +1,6 @@
+-- Machine-specific overrides (copy to local.lua and adjust)
+-- This file is committed as a reference; local.lua is gitignored.
+-- Toolkit scaling and cursor size go in ~/.config/uwsm/env.local instead.
+
+-- Monitor scaling (1 for native, 1.5 for HiDPI)
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1.5 })

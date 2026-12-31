@@ -28,12 +28,18 @@ Darwin) os=mac ;;
 *) os=linux ;;
 esac
 
-# whether a line's group applies on this run: on the Mac every line but the
-# linux ones; on Linux every line but the mac ones, or only the named groups
+# Arch gets the linux lines plus its own
+arch=false
+[[ -f /etc/arch-release ]] && arch=true
+
+# whether a line's group applies on this run: mac, linux and arch lines only on
+# that OS; every other line on the Mac always, and on Linux unless groups are
+# named that leave it out
 wanted() {
   local group="$1"
   case "$group" in
   mac | linux) [[ "$group" == "$os" ]] && return 0 || return 1 ;;
+  arch) $arch && return 0 || return 1 ;;
   esac
   [[ "$os" == mac || ${#groups[@]} -eq 0 ]] && return 0
   local g

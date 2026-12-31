@@ -118,7 +118,7 @@ function M.apply(config)
 		{ family = "JetBrainsMono Nerd Font" },
 	})
 
-	config.font_size = 14
+	config.font_size = wezterm.target_triple:find("linux") and 17 or 14
 	config.cell_width = 1
 
 	config.inactive_pane_hsb = {

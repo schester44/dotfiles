@@ -6,6 +6,7 @@
 #   all     every machine (install/ubuntu.sh links these with its rex part)
 #   mac     macOS only
 #   linux   Linux only
+#   arch    Arch Linux only (the Hyprland desktop, see arch/README.md)
 #   <part>  Linux, only when install/ubuntu.sh installs that part (zsh, git, nvim, ...);
 #           on the Mac they're linked like `all`
 #
@@ -23,6 +24,14 @@ pi       home/.pi/agent/skills/worktree  .claude/skills/worktree
 all      home/.config/rex                .config/rex
 all      home/.config/btop               .config/btop
 all      home/.config/yazi               .config/yazi
+
+arch     home/.wezterm.lua               .wezterm.lua
+arch     home/.config/wezterm            .config/wezterm
+arch     arch/hypr                       .config/hypr
+arch     arch/uwsm                       .config/uwsm
+arch     arch/ironbar                    .config/ironbar
+arch     arch/walker                     .config/walker
+arch     arch/elephant                   .config/elephant
 
 mac      home/.wezterm.lua               .wezterm.lua
 mac      home/.config/wezterm            .config/wezterm

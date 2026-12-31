@@ -1,0 +1,10 @@
+-- Machine-specific overrides (copy to local.lua and adjust)
+-- This file is committed as a reference; local.lua is gitignored.
+local M = {}
+
+function M.apply(config)
+	-- Font size: 17 for 1.5x scaling, 14 for 1x scaling
+	config.font_size = 14
+end
+
+return M

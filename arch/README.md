@@ -1,0 +1,69 @@
+# Arch desktop
+
+Hyprland on Arch. Neovim, zsh, git, WezTerm, btop, yazi and the colors are shared with the other machines and live in `home/` and `colors/`; everything here is Arch only.
+
+```bash
+git clone https://github.com/schester44/dotfiles.git ~/.dotfiles
+~/.dotfiles/install/arch.sh
+```
+
+## Layout
+
+```
+hypr/       Hyprland (Lua config) and hyprpaper
+uwsm/       session environment
+ironbar/    status bar
+walker/     launcher
+elephant/   launcher menus
+systemd/    user services for walker and elephant (copied, not linked)
+keyd/       macOS-style modifier keys (copied to /etc/keyd)
+sddm/       login screen theme (copied to /usr/share/sddm)
+templates/  ironbar and walker CSS, filled in from colors/theme.json
+packages/   pacman and AUR package lists
+setup/      session, keyd, postgres, ufw
+bin/        sc
+docs/       sc, menu and theming
+```
+
+## Per-machine settings
+
+Copy the examples; the copies aren't tracked.
+
+- `hypr/conf/local.lua`: monitors and scaling (`local.lua.example`)
+- `uwsm/env.local`: cursor size and toolkit scaling
+- `home/.config/wezterm/local.lua`: font size (`local.lua.example`)
+
+## Hyprland keybindings
+
+Modifiers are remapped by keyd: left Alt = Cmd, Win = Option, right Alt = Hyper,
+Caps = Ctrl when held / Escape when tapped. Keep the keyboard in Windows mode.
+
+| Keybind | Action |
+|---------|--------|
+| `Cmd + letter` | Sent to the app as Ctrl + letter (WezTerm gets the real Cmd) |
+| `Cmd + Q` | Close window |
+| `Cmd + Space` | App launcher |
+| `Cmd + Shift + Space` | Quick menu |
+| `Cmd + Ctrl + Space` | Emoji picker |
+| `Cmd + Tab` | Next window |
+| `Option + H/J/K/L` | Move focus |
+| `Option + Shift + H/J/K/L` | Move window |
+| `Option + 1-0` | Switch workspace |
+| `Option + Shift + 1-0` | Move window to workspace |
+| `Option + Tab` | Next workspace |
+| `Option + Return` | Fullscreen |
+| `Option + Shift + F` | Toggle floating |
+| `Option + Shift + O` | Toggle split (dwindle) |
+| `Option + S` | Scratchpad |
+| `Hyper + T/B/O/P/M` | Terminal / browser / Obsidian / Bitwarden / Spotify |
+| `Hyper + Space` | Clipboard history |
+| `Hyper + Shift + A/U/W/T` | Audio / Bluetooth / wifi / btop |
+
+## Ironbar
+
+Status bar config lives at `arch/ironbar/`.
+
+- **Volume widget** — shows current volume with scroll to adjust, left-click to mute
+- **Right-click volume** — opens WireMix (PipeWire TUI mixer) in a floating WezTerm window
+- **Bluetooth** — opens bluetui on click
+- **Clock** — date and time

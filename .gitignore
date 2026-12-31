@@ -15,6 +15,11 @@ home/.pi/agent/memories/
 # Node
 node_modules/
 
+# Per-machine overrides
+arch/hypr/conf/local.lua
+arch/uwsm/env.local
+home/.config/wezterm/local.lua
+
 # Nvim plugin lock file (optional — remove this line if you want to pin versions)
 # home/.config/nvim/lazy-lock.json
 
