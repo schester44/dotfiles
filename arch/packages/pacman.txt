@@ -4,7 +4,7 @@ sddm
 qt6-svg
 inter-font
 hyprpaper
-ironbar
+quickshell
 bluez
 bluez-utils
 bluetui

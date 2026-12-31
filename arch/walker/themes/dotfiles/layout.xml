@@ -16,8 +16,8 @@
         <property name="orientation">horizontal</property>
         <property name="valign">center</property>
         <property name="halign">center</property>
-        <property name="width-request">600</property>
-        <property name="height-request">570</property>
+        <property name="width-request">680</property>
+        <property name="height-request">480</property>
         <child>
           <object class="GtkBox" id="Box">
             <style>
@@ -26,7 +26,7 @@
             <property name="orientation">vertical</property>
             <property name="hexpand-set">true</property>
             <property name="hexpand">true</property>
-            <property name="spacing">10</property>
+            <property name="spacing">8</property>
             <child>
               <object class="GtkBox" id="SearchContainer">
                 <style>
@@ -119,7 +119,7 @@
             <child>
               <object class="GtkBox" id="Keybinds">
                 <property name="hexpand">true</property>
-                <property name="margin-top">10</property>
+                <property name="margin-top">0</property>
                 <style>
                   <class name="keybinds"></class>
                 </style>

@@ -5,7 +5,8 @@
     <style>
       <class name="keybind"></class>
     </style>
-    <property name="orientation">vertical</property>
+    <property name="orientation">horizontal</property>
+    <property name="spacing">6</property>
     <child>
       <object class="GtkButton" id="KeybindButton">
         <style>
@@ -22,7 +23,6 @@
     </child>
     <child>
       <object class="GtkLabel" id="KeybindBind">
-        <property name="margin-top">5</property>
         <style>
           <class name="keybind-bind"></class>
         </style>

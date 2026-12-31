@@ -39,7 +39,7 @@ hl.bind("SUPER + SHIFT + SPACE", hl.dsp.exec_cmd("walker -m menus:quickmenu"))
 ```
 Quick Menu
 ├── Toggle
-│   └── Ironbar          # show/hide the status bar
+│   └── Top bar          # show/hide the status bar
 ├── Config
 │   └── Open Dotfiles    # open ~/.dotfiles in nvim
 └── System
@@ -117,9 +117,9 @@ Background apps are systemd user services, so a toggle in `quickmenu_toggle.toml
 
 ```toml
 [[entries]]
-text = "Ironbar"
+text = "Top bar"
 icon = "cs-panels"
-actions = { "toggle" = "systemctl --user is-active -q ironbar && systemctl --user stop ironbar || systemctl --user start ironbar" }
+actions = { "toggle" = "systemctl --user is-active -q quickshell && systemctl --user stop quickshell || systemctl --user start quickshell" }
 ```
 
 ## Entry action types

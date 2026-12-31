@@ -1,0 +1,50 @@
+pragma Singleton
+// Which panel is open, on which screen, and where its pill sits.
+import QtQuick
+import Quickshell
+
+Singleton {
+    id: root
+
+    readonly property var panels: ["sound", "bluetooth", "network", "calendar"]
+    property string panel: ""
+    property string screen: ""
+    // "<screen>/<panel>" -> pill item, so the panel can line up under it
+    property var pills: ({})
+
+    function register(screen, name, item) {
+        pills[screen + "/" + name] = item;
+    }
+
+    function pillAt(screen, x, y) {
+        for (const name of panels) {
+            const p = pills[screen + "/" + name];
+            if (!p)
+                continue;
+            const o = p.mapToItem(null, 0, 0);
+            if (x >= o.x && x <= o.x + p.width && y <= Theme.barHeight)
+                return name;
+        }
+        return "";
+    }
+
+    function pillCenter(screen, name) {
+        const p = pills[screen + "/" + name];
+        return p ? p.mapToItem(null, p.width / 2, 0).x : 0;
+    }
+
+    function toggle(name, onScreen) {
+        if (panels.indexOf(name) < 0)
+            return;
+        if (panel === name && screen === onScreen) {
+            panel = "";
+        } else {
+            screen = onScreen;
+            panel = name;
+        }
+    }
+
+    function close() {
+        panel = "";
+    }
+}

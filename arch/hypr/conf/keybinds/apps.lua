@@ -17,9 +17,12 @@ app("M",         "spotify-launcher",             "Spotify")
 local function tui(keys, class, cmd, desc)
     app(keys, "wezterm start --class " .. class .. " -- " .. cmd, desc)
 end
-tui("SHIFT + A", "tui-float",  "wiremix -v output", "Audio control")
-tui("SHIFT + U", "tui-float",  "bluetui",           "Bluetooth control")
-tui("SHIFT + W", "tui-float",  "impala",            "Wifi control")
+local function panel(keys, name, desc)
+    hl.bind(HYPER .. keys, hl.dsp.exec_cmd("qs ipc call panel toggle " .. name), { description = desc })
+end
+panel("SHIFT + A", "sound",     "Audio control")
+panel("SHIFT + U", "bluetooth", "Bluetooth control")
+panel("SHIFT + W", "network",   "Network control")
 tui("SHIFT + T", "btop-float", "btop",              "Activity")
 
 hl.bind(HYPER .. "SPACE", hl.dsp.exec_cmd("walker -m clipboard"), { description = "Clipboard history" })

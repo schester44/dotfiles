@@ -1,0 +1,125 @@
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Wayland
+
+PanelWindow {
+    id: bar
+
+    required property var modelData
+    readonly property string screenName: modelData.name
+
+    screen: modelData
+    color: "transparent"
+    implicitHeight: Theme.barHeight
+    anchors { top: true; left: true; right: true }
+    WlrLayershell.namespace: "shell-bar"
+
+    SystemClock { id: clock; precision: SystemClock.Minutes }
+
+    // Workspaces
+    Rectangle {
+        x: 10
+        anchors.verticalCenter: parent.verticalCenter
+        height: Theme.pillHeight
+        width: spaces.implicitWidth + 6
+        radius: Theme.pillRadius
+        color: Theme.pill
+        Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+
+        Row {
+            id: spaces
+            x: 3
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+
+            Repeater {
+                model: Hyprland.workspaces.values.filter(w => w.id > 0 && (!w.monitor || w.monitor.name === bar.screenName))
+
+                Rectangle {
+                    id: space
+                    required property var modelData
+                    width: Math.max(modelData.active ? 34 : 26, num.implicitWidth + 16)
+                    height: 22
+                    radius: 10
+                    color: modelData.active ? Theme.pillActive : spaceArea.containsMouse ? Theme.pill : "transparent"
+                    Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutQuint } }
+                    Behavior on color { ColorAnimation { duration: 160 } }
+
+                    Label {
+                        id: num
+                        anchors.centerIn: parent
+                        text: space.modelData.name
+                        color: space.modelData.urgent ? Theme.danger : space.modelData.active ? Theme.fg : Theme.alpha(Theme.fg, 0.7)
+                        font.family: Theme.mono
+                        font.weight: Font.Bold
+                    }
+
+                    MouseArea {
+                        id: spaceArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: space.modelData.activate()
+                    }
+                }
+            }
+        }
+    }
+
+    component BarText: Label {
+        color: Theme.fg
+        font.family: Theme.mono
+        font.weight: Font.Bold
+    }
+
+    Row {
+        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+        spacing: 6
+
+        // System controls share one pill
+        Rectangle {
+            width: system.implicitWidth + 6
+            height: Theme.pillHeight
+            radius: Theme.pillRadius
+            color: Theme.pill
+
+            Row {
+                id: system
+                x: 3
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+
+                Pill {
+                    panel: "sound"
+                    screenName: bar.screenName
+                    grouped: true
+                    onMiddleClicked: Audio.toggleMute(Audio.sink)
+                    onScrolled: s => Audio.step(s)
+                    Icon { name: Audio.icon; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
+                    BarText { text: Math.round(Audio.volume * 100) + "%"; opacity: Audio.muted ? 0.5 : 1; anchors.verticalCenter: parent.verticalCenter }
+                }
+                Pill {
+                    panel: "bluetooth"
+                    screenName: bar.screenName
+                    grouped: true
+                    Icon { name: Bt.enabled ? "bluetooth" : "bluetooth-off"; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
+                    BarText { visible: Bt.connected.length > 0; text: Bt.connected.length; anchors.verticalCenter: parent.verticalCenter }
+                }
+                Pill {
+                    panel: "network"
+                    screenName: bar.screenName
+                    grouped: true
+                    Icon { name: Net.icon; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
+                }
+            }
+        }
+
+        Pill {
+            panel: "calendar"
+            screenName: bar.screenName
+            BarText { text: Qt.formatDateTime(clock.date, "ddd MMM d"); anchors.verticalCenter: parent.verticalCenter }
+            BarText { text: Qt.formatDateTime(clock.date, "HH:mm"); anchors.verticalCenter: parent.verticalCenter }
+        }
+    }
+}

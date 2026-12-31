@@ -40,10 +40,11 @@ cp -r "$UNITS" "$BACKUP/systemd-user"
 echo "==> Switching to systemd-managed session"
 [[ -e "$UWSM_DST" ]] || ln -s "$UWSM_SRC" "$UWSM_DST"
 systemctl --user disable elephant.service 2>/dev/null || true
-cp "$DOTFILES/arch/systemd/user/"{elephant,walker}.service "$UNITS/"
+cp "$DOTFILES/arch/systemd/user/"{elephant,walker,quickshell}.service "$UNITS/"
 systemctl --user daemon-reload
-systemctl --user enable elephant walker hyprpaper cliphist hyprpolkitagent
-systemctl --user add-wants graphical-session.target ironbar.service
+systemctl --user enable elephant walker quickshell hyprpaper cliphist hyprpolkitagent
+# Older setups used ironbar
+rm -f "$UNITS/graphical-session.target.wants/ironbar.service"
 
 echo "==> Enabling login screen"
 sudo systemctl enable sddm.service

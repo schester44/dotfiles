@@ -3,6 +3,6 @@ name_pretty = "Toggle"
 icon = "preferences-system"
 
 [[entries]]
-text = "Ironbar"
+text = "Top bar"
 icon = "cs-panels"
-actions = { "toggle" = "systemctl --user is-active -q ironbar && systemctl --user stop ironbar || systemctl --user start ironbar" }
+actions = { "toggle" = "systemctl --user is-active -q quickshell && systemctl --user stop quickshell || systemctl --user start quickshell" }

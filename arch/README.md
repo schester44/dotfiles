@@ -12,10 +12,10 @@ git clone https://github.com/schester44/dotfiles.git ~/.dotfiles
 ```
 hypr/       Hyprland (Lua config) and hyprpaper
 uwsm/       session environment
-ironbar/    status bar
+quickshell/ top bar and its panels
 walker/     launcher
 elephant/   launcher menus
-systemd/    user services for walker and elephant (copied, not linked)
+systemd/    user services for walker, elephant and quickshell (copied, not linked)
 keyd/       macOS-style modifier keys (copied to /etc/keyd)
 sddm/       login screen theme (copied to /usr/share/sddm)
 packages/   pacman and AUR package lists
@@ -61,13 +61,13 @@ Caps = Ctrl when held / Escape when tapped. Keep the keyboard in Windows mode.
 | `Option + S` | Scratchpad |
 | `Hyper + T/B/O/P/M` | Terminal / browser / Obsidian / Bitwarden / Spotify |
 | `Hyper + Space` | Clipboard history |
-| `Hyper + Shift + A/U/W/T` | Audio / Bluetooth / wifi / btop |
+| `Hyper + Shift + A/U/W/T` | Audio / Bluetooth / network panel, btop |
 
-## Ironbar
+## Top bar
 
-Status bar config lives at `arch/ironbar/`.
+A Quickshell config in `arch/quickshell/` ([README](quickshell/README.md)). Click an item to open its panel.
 
-- **Volume widget** — shows current volume with scroll to adjust, left-click to mute
-- **Right-click volume** — opens WireMix (PipeWire TUI mixer) in a floating WezTerm window
-- **Bluetooth** — opens bluetui on click
-- **Clock** — date and time
+- **Sound**: scroll to change the volume, middle-click to mute
+- **Bluetooth**: connect, disconnect and pair devices
+- **Network**: Ethernet status and Wi-Fi
+- **Clock**: calendar

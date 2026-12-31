@@ -29,7 +29,7 @@ arch     home/.wezterm.lua               .wezterm.lua
 arch     home/.config/wezterm            .config/wezterm
 arch     arch/hypr                       .config/hypr
 arch     arch/uwsm                       .config/uwsm
-arch     arch/ironbar                    .config/ironbar
+arch     arch/quickshell                 .config/quickshell
 arch     arch/walker                     .config/walker
 arch     arch/elephant                   .config/elephant
 
