@@ -18,12 +18,16 @@ elephant/   launcher menus
 systemd/    user services for walker and elephant (copied, not linked)
 keyd/       macOS-style modifier keys (copied to /etc/keyd)
 sddm/       login screen theme (copied to /usr/share/sddm)
-templates/  ironbar and walker CSS, filled in from colors/theme.json
 packages/   pacman and AUR package lists
 setup/      session, keyd, postgres, ufw
-bin/        sc
-docs/       sc, menu and theming
+docs/       how the quick menu works
 ```
+
+## Packages
+
+- `pacadd <pkg>`: install
+- `pacrm <pkg>`: remove, with dependencies nothing else needs
+- `pacfzf`: pick packages from a fuzzy list
 
 ## Per-machine settings
 

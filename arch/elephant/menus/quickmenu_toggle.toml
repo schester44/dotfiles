@@ -5,4 +5,4 @@ icon = "preferences-system"
 [[entries]]
 text = "Ironbar"
 icon = "cs-panels"
-actions = { "toggle" = "$HOME/.dotfiles/arch/bin/sc-commands/toggle/ironbar" }
+actions = { "toggle" = "systemctl --user is-active -q ironbar && systemctl --user stop ironbar || systemctl --user start ironbar" }

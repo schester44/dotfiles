@@ -1,5 +1,5 @@
 # Session environment, loaded by UWSM for Hyprland and all user services
-export PATH="$HOME/.dotfiles/arch/bin:$HOME/.dotfiles/bin:$HOME/.local/bin:$PATH"
+export PATH="$HOME/.dotfiles/bin:$HOME/.local/bin:$PATH"
 export EDITOR=nvim VISUAL=nvim
 
 export XCURSOR_SIZE=36

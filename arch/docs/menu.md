@@ -111,29 +111,15 @@ submenu = "quickmenu_capture"
 systemctl --user restart elephant
 ```
 
-## Adding a toggle command
+## Adding a toggle
 
-Toggle scripts live at `~/.dotfiles/arch/bin/sc-commands/toggle/` and follow a simple pattern:
-
-```bash
-#!/bin/bash
-
-if pgrep -x <process> &>/dev/null; then
-  pkill -x <process>
-else
-  hyprctl dispatch 'hl.dsp.exec_cmd("systemd-run --user --no-block <process>")'
-fi
-```
-
-The `hyprctl dispatch` + `systemd-run` pattern ensures the process is fully detached and survives the menu closing.
-
-Then reference it in `quickmenu_toggle.toml`:
+Background apps are systemd user services, so a toggle in `quickmenu_toggle.toml` starts or stops one:
 
 ```toml
 [[entries]]
-text = "My Thing"
-icon = "applications-other"
-actions = { "toggle" = "$HOME/.dotfiles/arch/bin/sc-commands/toggle/mything" }
+text = "Ironbar"
+icon = "cs-panels"
+actions = { "toggle" = "systemctl --user is-active -q ironbar && systemctl --user stop ironbar || systemctl --user start ironbar" }
 ```
 
 ## Entry action types
@@ -146,9 +132,6 @@ actions = { "run" = "firefox" }
 
 # Command with arguments
 actions = { "open" = "wezterm start --cwd $HOME/.dotfiles -- nvim" }
-
-# Script
-actions = { "toggle" = "$HOME/.dotfiles/arch/bin/sc-commands/toggle/ironbar" }
 
 # Multiple actions (user picks which one)
 [entries.actions]
@@ -204,9 +187,6 @@ systemctl --user restart elephant
 
 **Menu entries not updating after edits**
 - Elephant caches menus on startup. Restart it: `systemctl --user restart elephant`
-
-**Toggle brings up process but it dies immediately**
-- Use `hyprctl dispatch 'hl.dsp.exec_cmd("systemd-run --user --no-block <cmd>")'` to fully detach the process from the menu's process tree
 
 **Check available menus**
 ```bash

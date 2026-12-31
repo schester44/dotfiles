@@ -69,7 +69,7 @@ Local, uncommitted files: `~/.env` (secrets), `~/.zshrc.local`, `~/.gitconfig.lo
 
 ```
 home/      linked into ~ (see install/links)
-arch/      hyprland, ironbar, walker, keyd, sddm, package lists, sc
+arch/      hyprland, ironbar, walker, keyd, sddm, package lists
 macos/     rift, sketchybar, karabiner, raycast, scratchpad, Brewfile, defaults, fonts, wallpaper
 install/   mac.sh, arch.sh, ubuntu.sh, link.sh and its list, pi settings
 colors/    color palettes
