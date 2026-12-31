@@ -166,7 +166,7 @@ part_pi() {
   need node
   say "pi"
   load_node
-  xargs npm install -g --silent <"$DOTFILES/install/npm.txt"
+  npm install -g --silent @earendil-works/pi-coding-agent
   link_group pi
   "$DOTFILES/install/pi-settings.sh"
 }

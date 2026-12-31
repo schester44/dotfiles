@@ -71,7 +71,7 @@ Local, uncommitted files: `~/.env` (secrets), `~/.zshrc.local`, `~/.gitconfig.lo
 home/      linked into ~ (see install/links)
 arch/      hyprland, ironbar, walker, keyd, sddm, package lists, sc
 macos/     rift, sketchybar, karabiner, raycast, scratchpad, Brewfile, defaults, fonts, wallpaper
-install/   mac.sh, arch.sh, ubuntu.sh, link.sh and its list, pi settings, global npm packages
+install/   mac.sh, arch.sh, ubuntu.sh, link.sh and its list, pi settings
 colors/    color palettes
 bin/       scripts on PATH (tunnel, kport)
 ```
