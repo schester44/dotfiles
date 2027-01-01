@@ -183,26 +183,12 @@ PanelWindow {
                         Rectangle { visible: Llm.pending > 0; x: 10; y: -1; width: 7; height: 7; radius: 4; color: Theme.accent }
                     }
                 }
+                // Network, Bluetooth and night light
                 Pill {
-                    panel: "night"
+                    panel: "control"
                     screenName: bar.screenName
                     grouped: true
-                    visible: Night.available
-                    onMiddleClicked: Night.setOn(!Night.on)
-                    Icon { name: "moon"; size: 15; color: Theme.fg; opacity: Night.on ? 1 : 0.5; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
-                }
-                Pill {
-                    panel: "network"
-                    screenName: bar.screenName
-                    grouped: true
-                    Icon { name: Net.icon; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
-                }
-                Pill {
-                    panel: "bluetooth"
-                    screenName: bar.screenName
-                    grouped: true
-                    Icon { name: Bt.enabled ? "bluetooth" : "bluetooth-off"; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
-                    BarText { visible: Bt.connected.length > 0; text: Bt.connected.length; anchors.verticalCenter: parent.verticalCenter }
+                    Icon { name: "controls"; size: 15; color: Theme.fg; stroke: 2.4; anchors.verticalCenter: parent.verticalCenter }
                 }
                 Pill {
                     panel: "sound"

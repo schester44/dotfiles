@@ -5,25 +5,33 @@ import Quickshell.Bluetooth
 PanelBody {
     id: root
     title: "Bluetooth"
+    back: "control"
 
     readonly property bool scanning: Bt.adapter?.discovering ?? false
 
     trailing: Toggle {
         y: 2
-        visible: Bt.adapter !== null
+        visible: Bt.adapters.length > 0
         checked: Bt.enabled
-        onToggled: Bt.adapter.enabled = !Bt.adapter.enabled
+        onToggled: Bt.setEnabled(!Bt.enabled)
     }
 
     function scan(on) {
-        if (!Bt.adapter)
-            return;
-        Bt.adapter.pairable = on;
-        Bt.adapter.discovering = on;
+        for (const a of Bt.adapters) {
+            const use = on && a === Bt.adapter;
+            if (a.discovering !== use) {
+                a.pairable = use;
+                a.discovering = use;
+            }
+        }
     }
 
     // Scanning interferes with Bluetooth audio, so never leave it running
-    Component.onDestruction: { if (scanning) scan(false); }
+    Component.onDestruction: scan(false)
+    Connections {
+        target: Bt
+        function onAdapterChanged() { root.scan(false); }
+    }
 
     Label {
         visible: !Bt.enabled || (Bt.mine.length === 0 && Bt.nearby.length === 0 && !root.scanning)
@@ -42,7 +50,7 @@ PanelBody {
             property bool confirming: false
             icon: Bt.icon(modelData)
             title: modelData.name
-            subtitle: Bt.status(modelData)
+            subtitle: Bt.status(modelData) + (Bt.several && modelData.adapter ? " · " + Bt.adapterName(modelData.adapter) : "")
             active: modelData.connected
             onClicked: modelData.connected ? modelData.disconnect() : modelData.connect()
 
@@ -100,7 +108,27 @@ PanelBody {
         width: parent.width
         height: 36
         radius: 12
-        text: root.scanning ? "Stop scanning" : "Add device"
+        text: root.scanning ? "Stop scanning" : Bt.several && Bt.adapter ? "Add device with " + Bt.adapterName(Bt.adapter) : "Add device"
         onClicked: root.scan(!root.scanning)
+    }
+
+    Section { visible: Bt.several; text: "Adapters" }
+
+    // Click one to pair new devices with it
+    Repeater {
+        model: Bt.several ? Bt.adapters : []
+        ListRow {
+            required property var modelData
+            icon: modelData.enabled ? "bluetooth" : "bluetooth-off"
+            title: Bt.adapterName(modelData)
+            subtitle: Bt.adapterStatus(modelData)
+            active: modelData.enabled && modelData === Bt.adapter
+            interactive: modelData.enabled
+            onClicked: Bt.chosen = modelData.adapterId
+            Toggle {
+                checked: modelData.enabled
+                onToggled: modelData.enabled = !modelData.enabled
+            }
+        }
     }
 }

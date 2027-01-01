@@ -8,7 +8,7 @@ Rectangle {
     required property string screenName
     property bool grouped: false
     default property alias content: row.data
-    readonly property bool open: Ui.panel === panel && Ui.screen === screenName
+    readonly property bool open: (Ui.panel === panel || Ui.inside[Ui.panel] === panel) && Ui.screen === screenName
 
     signal middleClicked
     signal scrolled(real steps)

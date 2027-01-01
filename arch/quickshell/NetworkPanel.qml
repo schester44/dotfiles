@@ -5,6 +5,7 @@ import Quickshell.Networking
 PanelBody {
     id: root
     title: "Network"
+    back: "control"
 
     property var asking: null   // network waiting for a password
     property string failed: ""  // name of the network that didn't connect

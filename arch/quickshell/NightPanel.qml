@@ -2,6 +2,7 @@ import QtQuick
 
 PanelBody {
     title: "Night Light"
+    back: "control"
 
     trailing: Toggle {
         y: 2

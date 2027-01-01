@@ -6,7 +6,9 @@ import Quickshell
 Singleton {
     id: root
 
-    readonly property var panels: ["sound", "bluetooth", "network", "night", "llm", "notifications", "tray", "calendar"]
+    readonly property var panels: ["control", "sound", "bluetooth", "network", "night", "llm", "notifications", "tray", "calendar"]
+    // Panels opened from another panel, which have no bar item of their own
+    readonly property var inside: ({ network: "control", bluetooth: "control", night: "control" })
     property string panel: ""
     property string screen: ""
     property var trayItem: null   // whose menu the tray panel shows
@@ -37,7 +39,7 @@ Singleton {
     }
 
     function pillCenter(screen, name) {
-        const p = pill(screen, name);
+        const p = pill(screen, inside[name] ?? name);
         return p ? p.mapToItem(null, p.width / 2, 0).x : 0;
     }
 
@@ -50,12 +52,18 @@ Singleton {
     function toggle(name, onScreen) {
         if (panels.indexOf(name) < 0)
             return;
-        if (panel === name && screen === onScreen) {
+        // A bar item also closes the panels inside it
+        if ((panel === name || inside[panel] === name) && screen === onScreen) {
             panel = "";
         } else {
             screen = onScreen;
             panel = name;
         }
+    }
+
+    // Switch panels on the screen that already has one open
+    function show(name) {
+        panel = name;
     }
 
     function toggleTray(item, onScreen, icon) {

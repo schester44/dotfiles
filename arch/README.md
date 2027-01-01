@@ -79,9 +79,10 @@ Caps = Ctrl when held / Escape when tapped. Keep the keyboard in Windows mode.
 A Quickshell config in `arch/quickshell/` ([README](quickshell/README.md)). Click an item to open its panel.
 
 - **Sound**: scroll to change the volume, middle-click to mute
-- **Bluetooth**: connect, disconnect and pair devices
-- **Network**: Ethernet status and Wi-Fi
-- **Night light**: warmth; middle-click to switch. Schedule in `hypr/hyprsunset.conf`
+- **Control Center**: one icon that opens these three
+  - **Network**: Ethernet status and Wi-Fi
+  - **Bluetooth**: connect, disconnect and pair devices. With more than one adapter, it shows which one each device uses; click an adapter to pair new devices with it, or switch it off
+  - **Night light**: warmth; middle-click its button to switch. Schedule in `hypr/hyprsunset.conf`
 - **Local models**: click one to load it, pause and resume, free the GPU; middle-click to pause. Models are in `llama-swap/config.yaml`, set up by `setup/llm.sh`
 - **Notifications**: history and Do Not Disturb (middle-click)
 - **Clock**: calendar

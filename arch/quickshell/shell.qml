@@ -1,5 +1,5 @@
 // Desktop bar and panels. See README.md.
-//   qs ipc call panel toggle sound|bluetooth|network|night|llm|notifications|calendar
+//   qs ipc call panel toggle control|sound|bluetooth|network|night|llm|notifications|calendar
 //   qs ipc call panel nth 1    (by position in the bar)
 //   qs ipc call toggle night|dnd|llm
 import QtQuick

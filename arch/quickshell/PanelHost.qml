@@ -141,6 +141,7 @@ PanelWindow {
                     opacity: fade
                     enabled: isCurrent
                     source: ({
+                        control: "ControlPanel.qml",
                         sound: "SoundPanel.qml",
                         bluetooth: "BluetoothPanel.qml",
                         network: "NetworkPanel.qml",
