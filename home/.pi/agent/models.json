@@ -13,7 +13,8 @@
           "maxTokens": 32768,
           "reasoning": true,
           "input": [
-            "text"
+            "text",
+            "image"
           ],
           "cost": {
             "input": 0,
