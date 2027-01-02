@@ -42,12 +42,10 @@ expand_single_column = true
 alignment = "center"
 focus_navigation_style = "anchored"
 
-# Three-finger swipe moves between columns; swiping past the last column
-# carries on to the next workspace.
+# Column-scrolling gestures are off so a three-finger swipe always switches
+# workspaces, whatever the layout. Move between columns with Alt+H/L.
 [settings.layout.scrolling.gestures]
-enabled = true
-fingers = 3
-propagate_to_workspace_swipe = true
+enabled = false
 
 # Three-finger horizontal swipe switches workspaces (takes over the macOS
 # Spaces swipe).
@@ -201,6 +199,10 @@ app_rules = [
   "-c",
   "sketchybar --trigger send_mode TITLE='Layout' HINTS='t=traditional b=bsp s=scrolling m=master-stack k=stack' HOLD=true; rift-cli execute binding-mode layout",
 ] }
+
+# No shortcuts, so Option reaches the streamed desktop. sketchybar switches to
+# this while Moonlight is the front app (sketchybar/items/moonlight_keys.lua).
+[binding_modes.moonlight]
 
 [binding_modes.layout]
 "T" = { exec = [

@@ -4,6 +4,7 @@ require("items.rift_layout")
 
 -- Right side items
 require("items.mode")
+require("items.moonlight_keys")
 require("items.clock")
 require("items.battery")
 require("items.spotify")
