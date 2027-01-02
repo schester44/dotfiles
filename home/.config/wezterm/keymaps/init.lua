@@ -86,6 +86,7 @@ function M.apply(config)
 		{ key = "w", mods = "CMD", action = act.CloseCurrentPane({ confirm = true }) },
 		{ key = "Enter", mods = "CTRL", action = act.TogglePaneZoomState },
 		{ key = "r", mods = "LEADER", action = act.ActivateKeyTable({ name = "resize_pane", one_shot = false }) },
+		{ key = "=", mods = "LEADER", action = wezterm.action_callback(require("keymaps.balance").balance) },
 		{ key = "m", mods = "LEADER", action = act.PaneSelect({ mode = "SwapWithActiveKeepFocus" }) },
 
 		-- agent, editor and diff, in the focused pane's directory
