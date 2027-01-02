@@ -200,9 +200,14 @@ app_rules = [
   "sketchybar --trigger send_mode TITLE='Layout' HINTS='t=traditional b=bsp s=scrolling m=master-stack k=stack' HOLD=true; rift-cli execute binding-mode layout",
 ] }
 
-# No shortcuts, so Option reaches the streamed desktop. sketchybar switches to
-# this while Moonlight is the front app (sketchybar/items/moonlight_keys.lua).
+# Cmd+Shift+M in Moonlight: send Option shortcuts to the stream or keep them on
+# the Mac (sketchybar/items/moonlight_keys.lua). Outside Moonlight it does nothing.
+"Meta + Shift + M" = { exec = ["/bin/sh", "-c", "sketchybar --trigger moonlight_toggle"] }
+
+# Only Cmd+Shift+M, so Option reaches the streamed desktop. sketchybar switches
+# to this while Moonlight is the front app and Option keys go to the stream.
 [binding_modes.moonlight]
+"Meta + Shift + M" = { exec = ["/bin/sh", "-c", "sketchybar --trigger moonlight_toggle"] }
 
 [binding_modes.layout]
 "T" = { exec = [

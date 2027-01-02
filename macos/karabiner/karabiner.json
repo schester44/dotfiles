@@ -7,12 +7,6 @@
                         "description": "Option+A → Rex agents notch panel (sketchybar/PANELS.md)",
                         "manipulators": [
                             {
-                                "conditions": [
-                                    {
-                                        "type": "frontmost_application_unless",
-                                        "bundle_identifiers": ["^com\\.moonlight-stream\\.Moonlight$"]
-                                    }
-                                ],
                                 "from": {
                                     "key_code": "a",
                                     "modifiers": { "mandatory": ["option"] }
@@ -26,12 +20,6 @@
                         "description": "Option+S → Spotify notch panel (sketchybar/PANELS.md)",
                         "manipulators": [
                             {
-                                "conditions": [
-                                    {
-                                        "type": "frontmost_application_unless",
-                                        "bundle_identifiers": ["^com\\.moonlight-stream\\.Moonlight$"]
-                                    }
-                                ],
                                 "from": {
                                     "key_code": "s",
                                     "modifiers": { "mandatory": ["option"] }
@@ -45,12 +33,6 @@
                         "description": "Option+C → Calendar (Dottt) notch panel (sketchybar/PANELS.md)",
                         "manipulators": [
                             {
-                                "conditions": [
-                                    {
-                                        "type": "frontmost_application_unless",
-                                        "bundle_identifiers": ["^com\\.moonlight-stream\\.Moonlight$"]
-                                    }
-                                ],
                                 "from": {
                                     "key_code": "c",
                                     "modifiers": { "mandatory": ["option"] }

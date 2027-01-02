@@ -64,12 +64,19 @@ time, or Cmd and Option come out swapped. If they do, find the device ID with
 -xxxx:yyyy
 ```
 
-On the Mac, rift and Karabiner also use Option shortcuts and would take them
-before Moonlight sees them. While Moonlight is the front app, sketchybar
-(`macos/sketchybar/items/moonlight_keys.lua`) switches rift to the empty
-`moonlight` binding mode, and Karabiner's Option+A/S/C rules are off. If Option
-stops working in a stream, run `rift-cli query binding-mode` with Moonlight in
-front: it should say `moonlight`.
+On the Mac, rift also uses Option shortcuts and would take them before
+Moonlight sees them. Cmd+Shift+M, while Moonlight is the front app, switches
+Option shortcuts between the stream (the default) and the Mac. A tag next to
+the layout indicator in sketchybar shows which: `⌥ STREAM` in blue or `⌥ MAC`
+in gray. To send them to the stream, sketchybar
+(`macos/sketchybar/items/moonlight_keys.lua`) switches rift to its `moonlight`
+binding mode, which has no shortcuts except Cmd+Shift+M. The choice is kept
+when you leave Moonlight. Karabiner's Option+A/S/C panel shortcuts always stay
+on the Mac.
+
+If Option stops working in a stream while the tag says `⌥ STREAM`, run
+`rift-cli query binding-mode` with Moonlight in front: it should say
+`moonlight`.
 
 ## Troubleshooting
 
