@@ -64,6 +64,13 @@ time, or Cmd and Option come out swapped. If they do, find the device ID with
 -xxxx:yyyy
 ```
 
+On the Mac, rift and Karabiner also use Option shortcuts and would take them
+before Moonlight sees them. While Moonlight is the front app, sketchybar
+(`macos/sketchybar/items/moonlight_keys.lua`) switches rift to the empty
+`moonlight` binding mode, and Karabiner's Option+A/S/C rules are off. If Option
+stops working in a stream, run `rift-cli query binding-mode` with Moonlight in
+front: it should say `moonlight`.
+
 ## Troubleshooting
 
 - Logs: `journalctl --user -u sunshine -f`
