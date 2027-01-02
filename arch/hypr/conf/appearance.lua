@@ -70,6 +70,10 @@ hl.config({
     misc = {
         force_default_wallpaper = 0,
         disable_hyprland_logo   = true,
+
+        -- Wake the screen on input even if hypridle isn't running
+        key_press_enables_dpms  = true,
+        mouse_move_enables_dpms = true,
     },
 
     -- Disable the "Support Hyprland" donation popup
