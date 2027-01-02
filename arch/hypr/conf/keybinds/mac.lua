@@ -1,11 +1,11 @@
 -- Cmd = apps. Cmd shortcuts are sent to the focused app as Ctrl shortcuts.
--- WezTerm has its own Mac-style Cmd (SUPER) shortcuts, so it gets the real keys.
+-- WezTerm and Rex Blood have their own Mac-style Cmd (SUPER) shortcuts, so they get
+-- the real keys.
 -- SUPER is the left Alt key via keyd.
 
 local wezterm = {
     ["org.wezfurlong.wezterm"] = true,
-    ["tui-float"]  = true,
-    ["btop-float"] = true,
+    ["io.github.archcorsair.RexBlood"] = true,
 }
 
 local function focused_app()
@@ -90,7 +90,7 @@ hl.bind("SUPER + mouse:272", function()
 end, { auto_consuming = true })
 
 -- System shortcuts
-hl.bind("SUPER + Q",        hl.dsp.window.close(), { description = "Close window" })
+hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Close window" })
 hl.bind("SUPER + CTRL + F", hl.dsp.window.fullscreen(), { description = "Fullscreen" })
 
 local function switch_window(keys, forwards)

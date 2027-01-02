@@ -22,12 +22,22 @@ The script installs the Homebrew packages in `macos/Brewfile`, links the configs
 
 ## Arch (desktop)
 
-Hyprland, Quickshell, Vicinae, WezTerm, and keyd for Mac-style modifier keys. Details and key bindings are in [arch/README.md](arch/README.md).
+- **Window manager:** Hyprland, configured in Lua (`arch/hypr`), started as a uwsm session from SDDM
+- **Bar:** Quickshell (`arch/quickshell`), with panels for sound, Bluetooth, network, night light, local LLMs and notifications
+- **Terminal:** WezTerm
+- **Keyboard:** keyd gives Mac-style modifiers on a Windows keyboard. Left Alt is Cmd, Win is Option, Right Alt is Hyper, and Caps Lock is Control when held and Escape when tapped
+- **Launcher:** Vicinae, which also does clipboard history, emoji and custom scripts (`arch/vicinae/scripts`)
+- **Lock and idle:** hyprlock, and hypridle turns the screen off after 30 minutes
+- **Secrets:** Bitwarden app
 
 ```bash
 git clone https://github.com/schester44/dotfiles.git ~/.dotfiles
 ~/.dotfiles/install/arch.sh
 ```
+
+The script installs the packages in `arch/packages` (it installs yay first if needed), links the configs, installs pi and Claude Code, sets up `gh` as the GitHub credential helper, installs fonts, makes zsh the login shell, and sets up the Hyprland session, keyd, Bluetooth and PostgreSQL. Optional extras in `arch/setup/`: `ufw.sh` (firewall), `sunshine.sh` (stream the desktop to Moonlight), `llm.sh` (local LLM server) and `syncthing.sh` (syncs the Obsidian vault).
+
+Per-machine settings (monitors, scaling, font size) go in untracked local files. Those files, the key bindings and the top bar are covered in [arch/README.md](arch/README.md).
 
 ## Ubuntu (remote boxes)
 
@@ -69,7 +79,7 @@ Local, uncommitted files: `~/.env` (secrets), `~/.zshrc.local`, `~/.gitconfig.lo
 
 ```
 home/      linked into ~ (see install/links)
-arch/      hyprland, quickshell, vicinae, keyd, sddm, package lists
+arch/      hyprland, quickshell, vicinae, keyd, sddm, sunshine, package lists
 macos/     rift, sketchybar, karabiner, raycast, scratchpad, Brewfile, defaults, fonts, wallpaper
 install/   mac.sh, arch.sh, ubuntu.sh, link.sh and its list, pi settings
 colors/    color palettes

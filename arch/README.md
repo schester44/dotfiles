@@ -18,8 +18,9 @@ llama-swap/ local LLM models
 systemd/    user services for quickshell and llama-swap (copied, not linked)
 keyd/       macOS-style modifier keys (copied to /etc/keyd)
 sddm/       login screen theme (copied to /usr/share/sddm)
+sunshine/   Sunshine streaming config (README inside)
 packages/   pacman and AUR package lists
-setup/      session, keyd, postgres, ufw, sunshine, llm
+setup/      session, keyd, postgres, ufw, sunshine, llm, syncthing
 ```
 
 ## Packages
@@ -61,7 +62,7 @@ Caps = Ctrl when held / Escape when tapped. Keep the keyboard in Windows mode.
 | `Option + Ctrl + H/J/K/L` | Join window into a stack with its neighbour |
 | `Option + ,` | Stack or unstack windows |
 | `Option + Ctrl + 0` | Take window out of its stack |
-| `Cmd + Option + P/N` | Previous / next window in stack |
+| `Option + P/N` | Previous / next window in stack |
 | `Option + S` | Scratchpad |
 | `Hyper + T/B/O/P/M` | Terminal / browser / Obsidian / Bitwarden / Spotify |
 | `Hyper + Space` | Clipboard history |
@@ -87,3 +88,7 @@ A Quickshell config in `arch/quickshell/` ([README](quickshell/README.md)). Clic
 - **Notifications**: history and Do Not Disturb (middle-click)
 - **Clock**: calendar
 - **Tray icons**: left-click opens the app, right-click its menu
+
+## Idle
+
+The screen turns off after 30 minutes without input (`hypr/hypridle.conf`). The machine never sleeps or locks by itself.

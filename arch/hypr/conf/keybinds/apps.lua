@@ -6,12 +6,25 @@ local HYPER = "CTRL + ALT + SUPER + "
 local function app(keys, cmd, desc)
     hl.bind(HYPER .. keys, hl.dsp.exec_cmd("uwsm-app -- " .. cmd), { description = desc })
 end
+-- Focus the app's window, switching to its workspace; start the app if it has no window
+local function raise(keys, class, cmd, desc)
+    hl.bind(HYPER .. keys, function()
+        for _, window in ipairs(hl.get_windows()) do
+            if window.class == class then
+                hl.dispatch(hl.dsp.focus({ window = window }))
+                return
+            end
+        end
+        hl.exec_cmd("uwsm-app -- " .. cmd)
+    end, { description = desc })
+end
+
 app("T",         "wezterm start",                "Terminal")
 app("B",         browser,                        "Browser")
 app("SHIFT + B", browser .. " --private-window", "Private browser")
 app("F",         "nautilus --new-window",        "Files")
 app("O",         "obsidian",                     "Notes")
-app("P",         "bitwarden-desktop",            "Password manager")
+raise("P",       "Bitwarden", "bitwarden-desktop", "Password manager")
 app("M",         "spotify-launcher",             "Spotify")
 
 -- Controls
