@@ -26,19 +26,34 @@ local spotify = notch_widget.new("spotify", {
 -- Only query Spotify if it is already running (tell would otherwise launch it)
 local QUERY = [[pgrep -x Spotify >/dev/null && osascript -e 'tell application "Spotify" to if player state is not stopped then return (player state as string) & "|" & (artist of current track) & " - " & (name of current track)' 2>/dev/null]]
 
-local function update()
+local function render(state)
+	if state == "playing" or state == "paused" then
+		spotify:set({
+			drawing = true,
+			icon = { color = state == "playing" and colors.green or DIM },
+		})
+	else
+		spotify:set({ drawing = false })
+	end
+end
+
+local function update(env)
+	-- Spotify's own notification carries the player state. Use it instead of
+	-- asking Spotify: on quit it posts "Stopped" while the process is still
+	-- alive, so pgrep passes, and the osascript tell then relaunches the app.
+	if env and env.SENDER == EVENT then
+		local info = env.INFO
+		local state = type(info) == "table" and info["Player State"]
+			or type(info) == "string" and info:match('"Player State"%s*:%s*"(%a+)"')
+		if state then
+			render(state:lower())
+			return
+		end
+	end
 	sbar.exec(QUERY, function(out)
 		local text = type(out) == "string" and out:gsub("%s+$", "") or ""
 		local state, track = text:match("^(%a+)|(.+)$")
-		if track then
-			local playing = state == "playing"
-			spotify:set({
-				drawing = true,
-				icon = { color = playing and colors.green or DIM },
-			})
-		else
-			spotify:set({ drawing = false })
-		end
+		render(track and state or nil)
 	end)
 end
 

@@ -181,9 +181,13 @@ local function create_spaces(workspaces)
 	}, refresh_zoom)
 	refresh_zoom()
 
-	-- Spaces are created async, so items added by later files (rift_layout) end
-	-- up left of them; reorder once the strip exists.
-	sbar.exec("sketchybar --move rift_layout after '" .. space_names[#space_names] .. "' --move rift_zoom after rift_layout")
+	-- Spaces are created async, so items added by later files (rift_layout,
+	-- moonlight_keys) end up left of them; reorder once the strip exists.
+	sbar.exec(
+		"sketchybar --move rift_layout after '"
+			.. space_names[#space_names]
+			.. "' --move rift_zoom after rift_layout --move moonlight_keys after rift_zoom"
+	)
 end
 
 -- launchd can start SketchyBar before Rift has any workspaces to report.
