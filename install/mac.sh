@@ -76,7 +76,7 @@ gum spin --spinner dot --title "Installing fonts..." -- bash -c '
   mkdir -p "$FONT_DIR"
   unzip -o "'"$DOTFILES"'/macos/fonts.zip" -d "$FONT_DIR"
   curl -fsSL -o "$FONT_DIR/sketchybar-app-font.ttf" \
-    "https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v2.0.28/sketchybar-app-font.ttf"
+    "https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v3.0.61/sketchybar-app-font.ttf"
 '
 
 # -----------------------------------------------------------

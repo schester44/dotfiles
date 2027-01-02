@@ -54,7 +54,7 @@ mkdir -p "$HOME/.local/share/fonts"
 unzip -qo "$DOTFILES/macos/fonts.zip" -d "$HOME/.local/share/fonts"
 # App glyphs in the bar's workspaces; same version as mac.sh
 curl -fsSL -o "$HOME/.local/share/fonts/sketchybar-app-font.ttf" \
-  "https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v2.0.28/sketchybar-app-font.ttf"
+  "https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v3.0.61/sketchybar-app-font.ttf"
 fc-cache -f
 
 say "login shell"
