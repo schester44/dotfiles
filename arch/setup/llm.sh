@@ -58,6 +58,10 @@ model "$HOME/.local/share/amd-engine" \
   https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS \
   "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832  Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4  Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf"
+# Image input. Crimson crashes on the F16 file: it reads only BF16 and F32.
+model "$HOME/.local/share/amd-engine" \
+  https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad \
+  "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e  mmproj-BF16.gguf"
 
 echo "==> Muse Glimmer 30B (19 GB)"
 model "$HOME/.local/share/muse-glimmer" \

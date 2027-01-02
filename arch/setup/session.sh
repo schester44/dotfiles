@@ -41,7 +41,7 @@ echo "==> Switching to systemd-managed session"
 [[ -e "$UWSM_DST" ]] || ln -s "$UWSM_SRC" "$UWSM_DST"
 cp "$DOTFILES/arch/systemd/user/quickshell.service" "$UNITS/"
 systemctl --user daemon-reload
-systemctl --user enable vicinae quickshell hyprpaper hyprsunset cliphist hyprpolkitagent
+systemctl --user enable vicinae quickshell hyprpaper hyprsunset hypridle cliphist hyprpolkitagent
 # Older setups used ironbar, walker and elephant
 rm -f "$UNITS/graphical-session.target.wants/"{ironbar,walker,elephant}.service "$UNITS/"{walker,elephant}.service
 

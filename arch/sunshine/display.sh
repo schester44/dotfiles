@@ -39,6 +39,8 @@ start() {
 stop() {
   hyprctl output remove "$NAME" >/dev/null 2>&1 || true
   hyprctl reload >/dev/null
+  # Start the idle countdown again, so the real monitor doesn't stay on
+  systemctl --user try-restart hypridle || true
 }
 
 case "${1:-}" in

@@ -3,8 +3,8 @@
 healthCheckTimeout: 120
 unloadTimeout: 30
 
-# Unload after 30 idle minutes
-globalTTL: 1800
+# Unload after 4 idle hours
+globalTTL: 14400
 
 # Keep no copies of prompts, and let no website call the server
 captureBuffer: 0
@@ -19,13 +19,20 @@ models:
   # --kv-hot keeps part of the context in RAM, to leave VRAM for the desktop.
   # --disk-cache saves long chats (unencrypted, only you can read them), so
   # switching back doesn't read them again.
+  # --mmproj accepts images, at up to 2304 tokens each: the most that fits, and
+  # only with PF_MAX_TOK=2048 (1152 without it). --vision-reserve keeps
+  # 1 GB of VRAM free for the desktop; what doesn't fit is streamed from RAM.
   qwen4:
     name: Qwen4 35B
     proxy: http://127.0.0.1:8090
+    env:
+      - PF_MAX_TOK=2048
     cmd: >
       ${env.HOME}/.local/opt/crimson/current/crimson-server
       --host 127.0.0.1 --port 8090 --alias qwen4 --preload
       --ctx 262144 --kv q8 --kv-hot 61440
+      --mmproj ${env.HOME}/.local/share/amd-engine/mmproj-BF16.gguf
+      --image-min-tokens 1024 --image-max-tokens 2304 --vision-reserve 1024
       --disk-cache ${env.HOME}/.local/state/crimson/conversations --disk-cache-gib 20
 
   # Smarter, slower to read: hard problems, planning, review.

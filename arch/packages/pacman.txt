@@ -6,6 +6,7 @@ inter-font
 hyprpaper
 hyprlock
 hyprsunset
+hypridle
 nautilus
 efibootmgr
 quickshell
